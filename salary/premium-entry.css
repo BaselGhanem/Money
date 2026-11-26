@@ -1,0 +1,44 @@
+
+/* Premium transaction editor, scoped to the two movement forms. */
+:is(#transactionForm,#transferForm) .pe-native{display:none!important}
+:is(#transactionForm,#transferForm) .pe-date-group{display:block!important;min-width:0}
+:is(#transactionForm,#transferForm) .pe-date{min-width:0;display:grid;gap:8px}
+:is(#transactionForm,#transferForm) .pe-caption{font-size:12px;font-weight:750;color:var(--text-soft,var(--muted))}
+:is(#transactionForm,#transferForm) .pe-date-toggle{display:flex;align-items:center;gap:12px;text-align:start;padding:12px;border:1px solid var(--hairline);border-radius:16px;background:var(--surface-2);color:var(--text-strong);min-height:66px;width:100%;font:inherit;cursor:pointer}
+.pe-date-icon{flex:0 0 42px;height:42px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);border-radius:12px}.pe-date-icon svg{width:24px;height:24px}
+.pe-date-copy{display:grid;gap:4px;flex:1;min-width:0}.pe-date-copy strong{font-size:14px;line-height:1.5}.pe-date-copy small,.pe-time{font-size:11px;color:var(--text-soft,var(--muted))}.pe-chevron{font-size:24px;line-height:1}
+.pe-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pe-quick-btn,.pe-cal-nav,.pe-done,.pe-key,.pe-clear,.pe-pad-done{font:inherit;color:var(--text-strong);font-weight:700;cursor:pointer;min-width:0;border:1px solid var(--hairline);background:var(--surface-2);border-radius:12px;min-height:44px}.pe-quick-btn.is-selected{color:var(--text-strong);background:var(--brand-soft);border-color:var(--brand)}
+.pe-time{display:flex;align-items:center;gap:7px;line-height:1.6}.pe-time::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand);flex:none}
+.pe-calendar,.pe-keypad{padding:12px;border:1px solid var(--hairline);border-radius:18px;background:var(--surface);box-shadow:0 8px 24px #0000000d}.pe-calendar[hidden],.pe-keypad[hidden],.pe-sign[hidden]{display:none!important}
+.pe-cal-head{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,78px) 36px;align-items:center;gap:5px}.pe-cal-head select{font-size:12px;padding:5px;min-height:38px;width:100%;color:var(--text-strong);background:var(--surface-2);border-radius:10px}.pe-cal-nav{font-size:24px;min-height:38px}.pe-week,.pe-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.pe-week{margin:13px 0 5px;color:var(--text-soft);font-size:9px;font-weight:700}.pe-week span{min-width:0;overflow-wrap:anywhere}.pe-day{aspect-ratio:1.12;min-height:33px;border:1px solid transparent;border-radius:11px;background:transparent;font:inherit;font-size:13px;color:var(--text-strong);cursor:pointer}.pe-day.is-today{border-color:var(--brand);color:var(--text-strong)}.pe-day.is-selected{background:#087c80;color:#fff;border-color:#087c80;box-shadow:0 4px 10px #087c8035;font-weight:800}.pe-cal-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--hairline);font-size:11px;color:var(--text-soft)}.pe-done,.pe-pad-done{background:#087c80;color:#fff;border-color:#087c80;padding-inline:16px;min-height:38px}
+.pe-mobile-amount{display:none}.pe-amount{min-width:0;position:relative}.pe-amount-native>span{font-weight:750}.pe-amount-native input{font-size:32px!important;min-height:92px!important;font-weight:800;direction:ltr;text-align:center;letter-spacing:-.04em;font-variant-numeric:tabular-nums;border-radius:18px!important}
+.pe-value{width:100%;display:grid;gap:9px;border:1px solid #087c80;border-radius:18px;padding:14px;background:linear-gradient(145deg,#093e49,#086872);color:#fff;text-align:center;cursor:pointer;font:inherit;box-shadow:0 9px 22px #064b4d20}.pe-value-title{font-size:12px;text-align:start;color:#e3f5f4;font-weight:700;display:flex;justify-content:space-between;align-items:center}.pe-value-title small{font-size:11px;background:#ffffff22;border-radius:8px;padding:5px 8px}.pe-value strong{font-size:clamp(28px,9vw,42px);font-variant-numeric:tabular-nums;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere;color:#e3f5f4}.pe-value.has-value strong{color:#fff}.pe-value-hint{font-size:11px;color:#d3f0ee}.pe-value.pe-invalid{outline:2px solid #d66c65;outline-offset:2px}
+.pe-keypad{margin-top:8px}.pe-pad-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-soft);margin-bottom:8px}.pe-clear{min-height:36px;padding-inline:12px}.pe-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pe-key{min-height:46px;font-size:21px;font-variant-numeric:tabular-nums;border-radius:12px}.pe-key.pe-sign{grid-column:1/-1;font-size:16px;min-height:38px}
+:is(.pe-date-toggle,.pe-quick-btn,.pe-cal-nav,.pe-day,.pe-done,.pe-value,.pe-key,.pe-clear,.pe-pad-done):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){body:not(.no-motion) :is(.pe-date-toggle,.pe-quick-btn,.pe-day,.pe-key,.pe-cal-nav,.pe-value){transition:transform .15s,background .15s,border-color .15s}body:not(.no-motion) :is(.pe-quick-btn,.pe-day,.pe-key,.pe-cal-nav,.pe-value):active{transform:scale(.95)}body:not(.no-motion) :is(.pe-calendar,.pe-keypad):not([hidden]){animation:peReveal .2s ease-out}@keyframes peReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}}
+:is(#transactionForm,#transferForm){width:min(820px,100%);padding:24px;max-height:calc(100dvh - 28px);border-radius:25px;scrollbar-gutter:stable;scroll-padding:90px 0 110px}
+:is(#transactionForm,#transferForm)>.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+:is(#transactionForm,#transferForm)>.formGrid>.pe-date-group,:is(#transactionForm,#transferForm)>.formGrid>.pe-amount{grid-column:auto!important}
+:is(#transactionForm,#transferForm) .kindChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+:is(#transactionForm,#transferForm) .kindChoices button{min-height:42px;font-size:12px}
+:is(#transactionForm,#transferForm) .modalHead{position:sticky;top:-24px;background:var(--surface);z-index:6;padding:10px 0 14px;margin:0 0 16px;border-bottom:1px solid var(--hairline)}
+:is(#transactionForm,#transferForm) .modalHead h2{font-size:24px;margin:0}
+:is(#transactionForm,#transferForm) .modalActions{position:sticky;bottom:-24px;z-index:6;padding:12px 0 16px;background:var(--surface);margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+:is(#transactionForm,#transferForm) .modalActions .btn.primary{background:#087c80!important;color:#fff!important;border-color:#087c80!important;min-width:110px}
+@media(max-width:760px), (pointer:coarse) and (max-device-width:600px){
+ :is(#transactionModal,#transferModal){padding:8px;place-items:center}
+ :is(#transactionForm,#transferForm){width:100%;max-height:calc(100dvh - 16px - env(safe-area-inset-bottom));padding:14px;border-radius:22px;scrollbar-gutter:auto;scroll-padding:72px 0 110px}
+ :is(#transactionForm,#transferForm)>.formGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+ :is(#transactionForm,#transferForm)>.formGrid>.pe-date-group,:is(#transactionForm,#transferForm)>.formGrid>.pe-amount{grid-column:1/-1!important}
+ :is(#transactionForm,#transferForm) .modalHead{top:-14px;padding:5px 0 10px;margin-bottom:12px}
+ :is(#transactionForm,#transferForm) .modalHead h2{font-size:21px}
+ :is(#transactionForm,#transferForm) .modalActions{bottom:-14px;padding:9px 0 10px;gap:6px;margin-top:12px}
+ :is(#transactionForm,#transferForm) .modalActions .btn{min-height:43px;min-width:0!important;font-size:12px;padding:7px 9px}
+ #transactionForm .modalActions #saveAndNextBtn{flex-basis:100%}
+ :is(#transactionForm,#transferForm) .kindChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ :is(#transactionForm,#transferForm) .kindChoices button{font-size:11px;min-height:40px;padding:5px}
+ :is(#transactionForm,#transferForm) .pe-amount-native{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)}
+ .pe-mobile-amount{display:block}.pe-date-toggle{min-height:58px!important;padding:9px!important}.pe-date-icon{height:36px;flex-basis:36px}.pe-quick-btn{min-height:40px}.pe-cal-head select{font-size:12px!important}.pe-calendar{padding:9px}.pe-week{font-size:9px}.pe-key{min-height:46px}
+ :is(#transactionForm,#transferForm) .nameSuggestions .btn{font-size:11px;min-height:34px;padding:5px 9px}
+ :is(#transactionForm,#transferForm) .switchRow{min-height:44px}
+}
