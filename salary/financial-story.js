@@ -71,6 +71,7 @@
   const monthDay=(month,day)=>{const [y,m]=month.split(`-`).map(Number);return `${month}-${String(Math.min(Math.max(Number(day)||1,1),new Date(y,m,0).getDate())).padStart(2,`0`)}`};
   function salaryTargetMonth(st,item,knownCycles=null){
     if(!salaryLinked(st,item))return null;
+    if(/^\d{4}-\d{2}$/.test(item.salaryMonth||``))return item.salaryMonth;
     const planned=item.originalPlannedDate||item.date,month=item.recurrenceMonth||planned?.slice(0,7);
     if(!/^\d{4}-\d{2}$/.test(month||``)||!/^\d{4}-\d{2}-\d{2}$/.test(planned||``))return null;
     const date=monthDay(month,Number(planned.slice(-2))),cs=knownCycles||cycles(st);
@@ -83,6 +84,19 @@
     const plannedPayday=day?monthDay(month,day):null;
     const boundary=actual&&plannedPayday?(actual<plannedPayday?actual:plannedPayday):actual||plannedPayday;
     return boundary&&date<boundary?previousMonth(month):month;
+  }
+  function salaryOccurrenceMonth(st,item,knownCycles=null){
+    const cs=knownCycles||cycles(st),target=salaryTargetMonth(st,item,cs);
+    if(!target||item.salaryMonth)return target;
+    const payments=entries(st).map(x=>x.item).filter(p=>p.obligationId===item.id&&p.completed===true&&/^\d{4}-\d{2}-\d{2}$/.test(p.date||``));
+    const settled=item.completed===true||(item.obligationTotal!==undefined&&cents(item.obligationTotal)<=payments.reduce((sum,p)=>sum+cents(p.amount),0));
+    if(!settled)return target;
+    const stamp=x=>`${x.date}T${/^\d{2}:\d{2}$/.test(x.time||``)?x.time:`00:00`}`;
+    const last=payments.sort((a,b)=>stamp(a).localeCompare(stamp(b))).at(-1);
+    if(!last)return target;
+    const funded=cs.filter(c=>c.startDate<last.date||c.startDate===last.date&&(!last.time||!c.payments[0]?.time||stamp(c.payments[0])<=stamp(last))).at(-1);
+    const paidMonth=funded?.startDate.slice(0,7);
+    return paidMonth&&paidMonth<target?paidMonth:target;
   }
   function status(st,item,today){
     if(item.completed===true)return `done`;
@@ -266,5 +280,5 @@ function validation(stored,proposed){
  }
  return true;
 }
-  window.FinancialStory={ANCHOR,entries,anchor,validateLockedChanges:validation,cycles,active,cycleAt,isLocked,confirmSalary,salaryLinked,salaryTargetMonth,status,statusNames,canPay,lastConfirmed,configure,confirmInvoice,carry,story,render,renderPolicy,amount};
+  window.FinancialStory={ANCHOR,entries,anchor,validateLockedChanges:validation,cycles,active,cycleAt,isLocked,confirmSalary,salaryLinked,salaryTargetMonth,salaryOccurrenceMonth,status,statusNames,canPay,lastConfirmed,configure,confirmInvoice,carry,story,render,renderPolicy,amount};
 })();

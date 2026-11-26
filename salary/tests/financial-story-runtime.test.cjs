@@ -103,3 +103,18 @@ test(`salary-linked rules materialize their next due occurrence without duplicat
  const next=state.months[`2026-12`].items.filter(x=>x.recurrenceId===`rana`);
  assert.equal(next.length,1);assert.equal(next[0].completed,false);assert.equal(financial.status(state,next[0],`2026-11-27`),`due`);
 });
+
+
+test(`a settled November 28 occurrence funded by October salary does not block November salary commitment`,()=>{
+ const {state,financial}=fixture();
+ const rule={id:`cards`,enabled:true,startMonth:`2026-11`,versions:[{from:`0000-01-01`,day:28}],template:{type:`expense`,name:`Cards`,amount:25,account:`Bank`}};
+ state.recurrences.push(rule);
+ const old={...rule.template,id:`cards-old`,date:`2026-11-28`,recurrenceMonth:`2026-11`,recurrenceId:rule.id,recurring:true,obligationTotal:25,amount:0,completed:true};
+ state.months[`2026-11`].items.push(old,{id:`cards-payment`,type:`expense`,account:`Bank`,obligationId:old.id,amount:25,date:`2026-11-20`,completed:true});
+ const ensureSource=source(`app-part1.txt`).split(`function ensure(m,accept=null){`)[1].split(`function registerRecurrence`)[0];let seq=0;
+ const run=new Function(`st`,`window`,`localToday`,`normalizeRecurrences`,`recurrenceDate`,`recurrenceActiveAt`,`recurrenceAmount`,`id`,`function ensure(m,accept=null){${ensureSource}\nensureSalaryCommitments();ensureSalaryCommitments();`);
+ run(state,{FinancialStory:financial},()=>`2026-11-27`,()=>{},(r,m)=>`${m}-${String(r.versions[0].day).padStart(2,`0`)}`,()=>true,r=>r.template.amount,()=>`new-${++seq}`);
+ const next=state.months[`2026-12`].items.filter(x=>x.recurrenceId===rule.id);
+ assert.equal(financial.salaryOccurrenceMonth(state,old),`2026-10`);assert.equal(old.completed,true);
+ assert.equal(next.length,1);assert.equal(next[0].salaryMonth,`2026-11`);assert.equal(next[0].amount,25);assert.equal(financial.status(state,next[0],`2026-11-27`),`due`);
+});
