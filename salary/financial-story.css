@@ -89,3 +89,6 @@ body.no-motion #financialStoryContent *{animation:none!important;transition:none
 .tx .completionToggle input:disabled + span{opacity:.8;cursor:default}
 body.light .tx .amount.obligationAmount{color:#114e52}
 body.light .tx.isCompleted .amount.obligationAmount{color:#087b7b}
+
+body.light #accountsPage .carryNote{background:#edf8f7;color:#234b50;border:1px solid #bcdedb}
+body:not(.light) #accountsPage .carryNote{background:#14262c;color:#d4e9e9;border:1px solid #36545a}
