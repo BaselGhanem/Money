@@ -73,7 +73,7 @@
       const paid=entries(st).filter(({item:payment})=>payment.obligationId===item.id&&payment.completed===true).reduce((sum,{item:payment})=>sum+cents(payment.amount),0);
       if(total-paid<=0)return `done`;
     }
-    const rule=ruleFor(st,item),linked=item.salaryLinked??rule?.salaryLinked;
+    const rule=ruleFor(st,item),linked=item.salaryLinked??rule?.salaryLinked??(item.type===`expense`);
     const targetMonth=item.recurrenceMonth||item.date?.slice(0,7);
     const intended=item.recurrenceMonth?nextMonth(item.recurrenceMonth):Number(item.date?.slice(-2))>=28?nextMonth(targetMonth):targetMonth;
     const target=linked&&targetMonth?intended:null;
@@ -97,7 +97,7 @@
   function configure(st,id,linked,variable){
     const rule=(st.recurrences||[]).find(x=>x.id===id);
     if(!rule||anchor({type:`income`,recurrenceId:id}))throw Error(`لا يمكن تعديل قاعدة الراتب`);
-    rule.salaryLinked=Boolean(linked);
+    rule.salaryLinked=linked===undefined?rule.template?.type===`expense`:Boolean(linked);
     const previous=rule.valueMode||`fixed`;
     rule.valueMode=variable?`variable`:`fixed`;
     if(variable&&previous!==`variable`)rule.lastConfirmedAmount=lastConfirmed(st,id);
@@ -142,7 +142,7 @@
       const attached=cycleAt(st,item.date),target=current.id;
       if(attached?.id===target||st.salaryCarryEvents.some(event=>event.itemId===item.id&&event.toCycleId===target))continue;
       if(item.date>=current.startDate){
-        const linked=ruleFor(st,item)?.salaryLinked;
+        const linked=item.salaryLinked??ruleFor(st,item)?.salaryLinked??(item.type===`expense`);
         if(!linked)continue;
         const intended=nextMonth(item.recurrenceMonth||month);
         if(intended===current.label)continue;
@@ -211,9 +211,9 @@
   function renderPolicy(st,id){
     const rule=(st.recurrences||[]).find(x=>x.id===id),panel=document.getElementById(`fsPolicyPanel`);
     if(!panel)return;
-    if(!rule){const record=entries(st).find(x=>x.item.id===id),item=record?.item;if(!item||item.type!==`expense`)return;panel.innerHTML=`<form id="fsPolicyForm"><h3>استحقاق ${esc(item.name)}</h3><input name="itemId" type="hidden" value="${esc(item.id)}"><label class="fs-check"><input type="checkbox" name="linked" ${item.salaryLinked?`checked`:``}> مرتبط بدورة الراتب</label><p>التغيير يخص هذه الحركة فقط، ولا ينشئ تكرارا جديدا</p><div class="fs-policy-actions"><button class="btn primary" type="submit">حفظ الارتباط</button><button class="btn ghost" type="button" data-fs-close-policy>اغلاق</button></div></form>`;panel.hidden=false;return;}
+    if(!rule){const record=entries(st).find(x=>x.item.id===id),item=record?.item;if(!item||item.type!==`expense`)return;const status=statusNames[FinancialStory.status(st,item,new Intl.DateTimeFormat(`en-CA`,{timeZone:`Asia/Amman`,year:`numeric`,month:`2-digit`,day:`2-digit`}).format(new Date()))]||`معلق`;panel.innerHTML=`<form id="fsPolicyForm"><h3>استحقاق ${esc(item.name)}</h3><input name="itemId" type="hidden" value="${esc(item.id)}"><label class="fs-check"><input type="checkbox" name="linked" ${(item.salaryLinked??true)?`checked`:``}> مرتبط بدورة الراتب</label><p class="fs-policy-note">الربط يحدد متى يصبح الالتزام مستحقا، ولا يسجله كمدفوع. حالة الحركة الحالية: <strong>${esc(status)}</strong>.</p><div class="fs-policy-actions"><button class="btn primary" type="submit">حفظ الارتباط</button><button class="btn ghost" type="button" data-fs-close-policy>اغلاق</button></div></form>`;panel.hidden=false;return;}
     const entry=entries(st).filter(x=>x.item.recurrenceId===id&&x.item.type===`expense`).sort((a,b)=>b.item.date.localeCompare(a.item.date))[0]?.item;
-    panel.innerHTML=`<form id="fsPolicyForm"><h3>اعدادات ${esc(rule.template.name)}</h3><input type="hidden" name="ruleId" value="${esc(id)}"><label class="fs-check"><input type="checkbox" name="linked" ${rule.salaryLinked?`checked`:``}> مرتبط بنزول الراتب</label><label>نوع المبلغ <select name="mode"><option value="fixed" ${rule.valueMode!==`variable`?`selected`:``}>ثابت شهريا</option><option value="variable" ${rule.valueMode===`variable`?`selected`:``}>متغير · آخر مبلغ مؤكد كتقدير</option></select></label>${entry?`<p>آخر حركة: ${esc(entry.date)} · ${esc(entry.invoiceConfirmed===false?`تقديرية`:`معتمدة او ثابتة`)}</p>`:``}<div class="fs-policy-actions"><button class="btn primary" type="submit">حفظ القاعدة</button><button class="btn ghost" type="button" data-fs-close-policy>اغلاق</button></div></form>`;
+    panel.innerHTML=`<form id="fsPolicyForm"><h3>اعدادات ${esc(rule.template.name)}</h3><input type="hidden" name="ruleId" value="${esc(id)}"><label class="fs-check"><input type="checkbox" name="linked" ${(rule.salaryLinked??(rule.template?.type===`expense`))?`checked`:``}> مرتبط بنزول الراتب</label><label>نوع المبلغ <select name="mode"><option value="fixed" ${rule.valueMode!==`variable`?`selected`:``}>ثابت شهريا</option><option value="variable" ${rule.valueMode===`variable`?`selected`:``}>متغير · آخر مبلغ مؤكد كتقدير</option></select></label><p class="fs-policy-note">الربط يؤخر الاستحقاق حتى نزول الراتب، لكنه لا يسجل الحركة كمدفوعة.</p>${entry?`<p>آخر حركة: ${esc(entry.date)} · ${esc(entry.invoiceConfirmed===false?`تقديرية`:`معتمدة او ثابتة`)}</p>`:``}<div class="fs-policy-actions"><button class="btn primary" type="submit">حفظ القاعدة</button><button class="btn ghost" type="button" data-fs-close-policy>اغلاق</button></div></form>`;
     panel.hidden=false;
     panel.scrollIntoView({block:`nearest`,behavior:`smooth`});
   }

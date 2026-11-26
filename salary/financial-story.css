@@ -54,8 +54,16 @@
 #fsPolicyForm h3{font-size:20px;margin:0}
 #fsPolicyForm label:not(.fs-check){display:grid;gap:8px;font-size:13px}
 #fsPolicyForm select{width:100%;border-radius:11px;border:1px solid var(--fs-line);padding:12px;background:var(--surface-secondary,#14212a);color:inherit}
+#fsPolicyForm select,#fsPolicyForm option{color-scheme:dark}
 #fsPolicyForm .fs-check{display:flex;gap:10px;align-items:center;font-size:14px}
-#fsPolicyForm p{font-size:12px;opacity:.7}
+#fsPolicyForm p{font-size:12px;line-height:1.8;color:var(--muted,#a9bec0)}
+#fsPolicyForm .fs-policy-note{padding:11px 13px;margin:0;border:1px solid var(--fs-line);border-radius:12px;background:rgba(9,153,153,.08);opacity:1}
+#fsPolicyForm .fs-policy-note strong{color:var(--fs-teal,#099999)}
+body.light #fsPolicyForm{--fs-line:rgba(44,80,88,.2);--muted:#526a70;background:#fff;color:#17323a}
+body.light #fsPolicyForm select{color-scheme:light;background:#f7fafb;color:#17323a;border-color:#c8d7da}
+body.light #fsPolicyForm select option{background:#fff;color:#17323a}
+body.light #fsPolicyForm .fs-policy-note{background:#edf8f7;color:#29464c}
+body.light #fsPolicyForm .fs-policy-note strong{color:#087b7b}
 #fsPolicyForm .fs-policy-actions{display:flex;gap:10px;flex-wrap:wrap}
 .fs-policy-inline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
 .fs-policy-inline .btn{font-size:11px;min-height:34px;padding:7px 11px}

@@ -108,7 +108,7 @@ window.addEventListener('salary:finance-action',event=>{
   if(action.type==='itemPolicy'){
    const record=findObligation(action.itemId);
    if(!record||!writable(record.item.date))return;
-   record.item.salaryLinked=Boolean(action.linked);
+   record.item.salaryLinked=action.linked===undefined?record.item.type===`expense`:Boolean(action.linked);
    document.getElementById('fsPolicyPanel').hidden=true;
    save('تم تحديث ارتباط الحركة بدورة الراتب');
   }else if(action.type==='policy'){
