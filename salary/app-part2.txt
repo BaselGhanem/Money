@@ -1,7 +1,7 @@
 function settings(){const s=st.settings;$(`settingSiteName`).value=s.siteName;$(`settingSubtitle`).value=s.subtitle;$(`settingUserName`).value=s.userName;$(`settingCurrency`).value=s.currency;$(`settingTheme`).value=s.theme;$(`settingAccent`).value=s.accent;$(`settingMotion`).checked=s.motion!==false;$(`settingPrivacy`).checked=!!s.privacy;$(`settingDefaultAccount`).value=s.defaultAccount;$(`settingBudget`).value=s.budget||0}
 function renderPending(){
  const q=$(`pendingSearch`).value.trim().toLowerCase(),filter=$(`fsPendingFilter`)?.value||`now`;
- const items=cycleMovements().filter(x=>x.completed!==true);
+ const items=all().filter(x=>x.completed!==true&&window.FinancialStory.status(st,x,localToday())!==`done`);
  const current=items.filter(x=>{const state=window.FinancialStory.status(st,x,localToday());return filter===`all`|| (filter===`now`?[`due`,`overdue`,`needsAmount`].includes(state):[`waitingSalary`,`upcoming`].includes(state))});
  const results=current.filter(x=>!q||`${x.name} ${x.account} ${x.toAccount} ${x.category||``} ${x.notes||``}`.toLowerCase().includes(q)).sort((a,b)=>(a.date||``).localeCompare(b.date||``)||byMovement(a,b));
  $(`pendingCount`).textContent=`${current.length} من ${items.length} حركة معلقة`;

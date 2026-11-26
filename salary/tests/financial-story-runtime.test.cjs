@@ -19,10 +19,10 @@ function fixture(){
  const state={
   accounts:{Bank:{opening:100}},
   months:{
-   `2026-10`:{items:[
+   "2026-10":{items:[
     {id:`salary-oct`,name:`Payroll`,type:`income`,recurrenceId:anchor,recurrenceMonth:`2026-10`,account:`Bank`,date:`2026-10-28`,amount:1000,completed:true},
     {id:`bill`,name:`Electricity`,type:`expense`,account:`Bank`,date:`2026-10-30`,amount:100,obligationTotal:100,completed:false}],transfers:[]},
-   `2026-11`:{items:[
+   "2026-11":{items:[
     {id:`salary-nov`,name:`Payroll`,type:`income`,recurrenceId:anchor,recurrenceMonth:`2026-11`,account:`Bank`,date:`2026-11-26`,amount:500,completed:true},
     {id:`bill-payment`,name:`Electricity payment`,type:`expense`,account:`Bank`,date:`2026-11-29`,amount:30,obligationId:`bill`,completed:true}],transfers:[]}
   },
@@ -73,4 +73,20 @@ test(`settled obligations are excluded from the movement ledger while payment re
  assert.match(app,/مسدد بالكامل/);
  assert.match(app,/obligationCard:true/);
  assert.match(app,/data-complete-\$\{x.kind\}/);
+});
+
+
+test(`November commitments follow November salary`,()=>{
+ const {state,financial}=fixture();
+ const item={id:`r-11`,type:`expense`,recurrenceMonth:`2026-11`,date:`2026-11-01`,obligationTotal:240,amount:240,completed:false};
+ state.months[`2026-11`].items.push(item);
+ assert.equal(financial.status(state,item,`2026-11-25`),`waitingSalary`);
+ assert.equal(financial.status(state,item,`2026-11-26`),`due`);
+ assert.equal(financial.status(state,item,`2026-11-27`),`overdue`);
+ assert.equal(financial.status(state,{...item,recurrenceMonth:undefined},`2026-11-26`),`due`);
+ assert.equal(financial.status(state,{...item,completed:true},`2026-11-26`),`done`);
+ assert.equal(financial.status(state,{...item,salaryLinked:false},`2026-11-25`),`overdue`);
+ assert.equal(financial.status(state,{...item,recurrenceMonth:`2026-12`,date:`2026-12-01`},`2026-11-27`),`waitingSalary`);
+ assert.equal(financial.cycles(state).at(-1).label,`2026-11`);
+ assert.match(app,/const items=all\(\)\.filter\(x=>x\.completed!==true&&window\.FinancialStory\.status/);
 });
