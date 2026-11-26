@@ -6,7 +6,7 @@
   const nextMonth=month=>{const [y,m]=month.split(`-`).map(Number);const date=new Date(y,m,1);return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,`0`)}`};
   const esc=value=>String(value??``).replace(/[&<>"']/g,c=>({'&':`&amp;`,'<':`&lt;`,'>':`&gt;`,'"':`&quot;`,"'":`&#39;`}[c]));
   const entries=st=>Object.entries(st.months||{}).flatMap(([month,data])=>(data.items||[]).map(item=>({month,item})));
-  const anchor=item=>item?.type===`income`&&item.recurrenceId===ANCHOR;
+  const anchor=item=>item?.type===`income`&&(item.recurrenceId===ANCHOR||item.name===`إيداع الراتب من شركتي إلى بنكي`);
   const ruleFor=(st,item)=>(st.recurrences||[]).find(rule=>rule.id===item?.recurrenceId);
   function allBalances(st,date,omitId=``){
     const balances=Object.fromEntries(Object.entries(st.accounts||{}).map(([name,data])=>[name,cents(data.opening)]));
@@ -66,9 +66,23 @@
     st.salaryCycleEvents.push({id:item.id,anchorId:item.id,anchorMonth:month,startedAt:item.confirmedAt,opening,quality:old?old.quality:(item.date===new Intl.DateTimeFormat(`en-CA`,{year:`numeric`,month:`2-digit`,day:`2-digit`,timeZone:`Asia/Amman`}).format(new Date())?`recorded`:`reconstructed`),reconciliation:{opening:{},closing:{}},createdAt:now});
     return true;
   }
-  function salaryTargetMonth(st,item){
-    const rule=ruleFor(st,item),linked=item.salaryLinked??rule?.salaryLinked??(item.type===`expense`);
-    return linked?(item.recurrenceMonth||item.date?.slice(0,7)||null):null;
+  const salaryLinked=(st,item)=>item?.type===`expense`&&!item.obligationId&&(item.salaryLinked??ruleFor(st,item)?.salaryLinked??true);
+  const previousMonth=month=>{const [y,m]=month.split(`-`).map(Number);const d=new Date(y,m-2,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,`0`)}`};
+  const monthDay=(month,day)=>{const [y,m]=month.split(`-`).map(Number);return `${month}-${String(Math.min(Math.max(Number(day)||1,1),new Date(y,m,0).getDate())).padStart(2,`0`)}`};
+  function salaryTargetMonth(st,item,knownCycles=null){
+    if(!salaryLinked(st,item))return null;
+    const planned=item.originalPlannedDate||item.date,month=item.recurrenceMonth||planned?.slice(0,7);
+    if(!/^\d{4}-\d{2}$/.test(month||``)||!/^\d{4}-\d{2}-\d{2}$/.test(planned||``))return null;
+    const date=monthDay(month,Number(planned.slice(-2))),cs=knownCycles||cycles(st);
+    const salaryRule=(st.recurrences||[]).find(r=>r.id===ANCHOR||r.template?.name===`إيداع الراتب من شركتي إلى بنكي`&&r.template?.type===`income`);
+    const versions=[...(salaryRule?.versions||[])].filter(v=>Number(v.day)>=1&&Number(v.day)<=31).sort((a,b)=>String(a.from||``).localeCompare(String(b.from||``)));
+    const prior=cs.filter(c=>c.startDate.slice(0,7)<=month).at(-1);
+    let day=versions[0]?.day||Number(prior?.startDate.slice(-2))||Number(cs[0]?.startDate.slice(-2))||null;
+    for(const v of versions)if(String(v.from||``)<=monthDay(month,v.day))day=v.day;
+    const actual=cs.find(c=>c.startDate.slice(0,7)===month)?.startDate;
+    const plannedPayday=day?monthDay(month,day):null;
+    const boundary=actual&&plannedPayday?(actual<plannedPayday?actual:plannedPayday):actual||plannedPayday;
+    return boundary&&date<boundary?previousMonth(month):month;
   }
   function status(st,item,today){
     if(item.completed===true)return `done`;
@@ -78,7 +92,7 @@
       if(total-paid<=0)return `done`;
     }
     const rule=ruleFor(st,item),target=salaryTargetMonth(st,item);
-    if(target){const salary=cycles(st).find(cycle=>cycle.startDate.slice(0,7)===target&&cycle.startDate<=today);if(!salary)return `waitingSalary`;if(rule?.valueMode===`variable`&&item.invoiceConfirmed!==true)return `needsAmount`;return salary.startDate<today?`overdue`:`due`}
+    if(target){const salary=cycles(st).find(cycle=>cycle.startDate.slice(0,7)>=target&&cycle.startDate<=today);if(!salary)return `waitingSalary`;if(rule?.valueMode===`variable`&&item.invoiceConfirmed!==true)return `needsAmount`;const dueDate=item.date>salary.startDate?item.date:salary.startDate;return dueDate<today?`overdue`:`due`}
     if(item.date>today)return `upcoming`;
     if(rule?.valueMode===`variable`&&item.invoiceConfirmed!==true)return `needsAmount`;
     return item.date<today?`overdue`:`due`;
@@ -252,5 +266,5 @@ function validation(stored,proposed){
  }
  return true;
 }
-  window.FinancialStory={ANCHOR,entries,anchor,validateLockedChanges:validation,cycles,active,cycleAt,isLocked,confirmSalary,status,statusNames,canPay,lastConfirmed,configure,confirmInvoice,carry,story,render,renderPolicy,amount};
+  window.FinancialStory={ANCHOR,entries,anchor,validateLockedChanges:validation,cycles,active,cycleAt,isLocked,confirmSalary,salaryLinked,salaryTargetMonth,status,statusNames,canPay,lastConfirmed,configure,confirmInvoice,carry,story,render,renderPolicy,amount};
 })();

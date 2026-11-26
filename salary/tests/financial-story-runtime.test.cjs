@@ -76,17 +76,30 @@ test(`settled obligations are excluded from the movement ledger while payment re
 });
 
 
-test(`November commitments follow November salary`,()=>{
+test(`November salary activates commitments across the calendar boundary`,()=>{
  const {state,financial}=fixture();
- const item={id:`r-11`,type:`expense`,recurrenceMonth:`2026-11`,date:`2026-11-01`,obligationTotal:240,amount:240,completed:false};
+ const item={id:`r-11`,type:`expense`,recurrenceMonth:`2026-12`,date:`2026-12-01`,obligationTotal:240,amount:240,completed:false};
  state.months[`2026-11`].items.push(item);
  assert.equal(financial.status(state,item,`2026-11-25`),`waitingSalary`);
  assert.equal(financial.status(state,item,`2026-11-26`),`due`);
- assert.equal(financial.status(state,item,`2026-11-27`),`overdue`);
+ assert.equal(financial.status(state,item,`2026-11-27`),`due`);
+ assert.equal(financial.status(state,item,`2026-12-02`),`overdue`);
  assert.equal(financial.status(state,{...item,recurrenceMonth:undefined},`2026-11-26`),`due`);
  assert.equal(financial.status(state,{...item,completed:true},`2026-11-26`),`done`);
- assert.equal(financial.status(state,{...item,salaryLinked:false},`2026-11-25`),`overdue`);
- assert.equal(financial.status(state,{...item,recurrenceMonth:`2026-12`,date:`2026-12-01`},`2026-11-27`),`waitingSalary`);
+ assert.equal(financial.status(state,{...item,salaryLinked:false},`2026-11-25`),`upcoming`);
+ assert.equal(financial.status(state,{...item,recurrenceMonth:`2026-12`,date:`2026-12-29`},`2026-11-27`),`waitingSalary`);
  assert.equal(financial.cycles(state).at(-1).label,`2026-11`);
  assert.match(app,/const items=all\(\)\.filter\(x=>x\.completed!==true&&window\.FinancialStory\.status/);
+});
+
+
+test(`salary-linked rules materialize their next due occurrence without duplicating settled history`,()=>{
+ const {state,financial}=fixture();
+ state.recurrences.push({id:`rana`,enabled:true,startMonth:`2026-11`,versions:[{from:`0000-01-01`,day:1}],template:{type:`expense`,name:`Rana`,amount:240,account:`Bank`}});
+ const ensureSource=source(`app-part1.txt`).split(`function ensure(m,accept=null){`)[1].split(`function registerRecurrence`)[0];
+ let seq=0;
+ const run=new Function(`st`,`window`,`localToday`,`normalizeRecurrences`,`recurrenceDate`,`recurrenceActiveAt`,`recurrenceAmount`,`id`,`function ensure(m,accept=null){${ensureSource}\nensureSalaryCommitments();ensureSalaryCommitments();`);
+ run(state,{FinancialStory:financial},()=>`2026-11-27`,()=>{},(r,m)=>`${m}-${String(r.versions[0].day).padStart(2,`0`)}`,()=>true,r=>r.template.amount,()=>`new-${++seq}`);
+ const next=state.months[`2026-12`].items.filter(x=>x.recurrenceId===`rana`);
+ assert.equal(next.length,1);assert.equal(next[0].completed,false);assert.equal(financial.status(state,next[0],`2026-11-27`),`due`);
 });
