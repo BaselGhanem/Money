@@ -92,3 +92,6 @@ body.light .tx.isCompleted .amount.obligationAmount{color:#087b7b}
 
 body.light #accountsPage .carryNote{background:#edf8f7;color:#234b50;border:1px solid #bcdedb}
 body:not(.light) #accountsPage .carryNote{background:#14262c;color:#d4e9e9;border:1px solid #36545a}
+
+/* Separate planned obligation date from recorded payment dates. */
+.obligation-date-context{display:grid;gap:7px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--hairline,var(--line));border-radius:12px;background:var(--surface-2,var(--panel));color:var(--text);font-size:12px;line-height:1.65}.obligation-date-context b{color:var(--text);font-weight:750}.obligation-date-context em{font-style:normal;color:var(--text);font-weight:700}.obligation-date-context .btn{justify-self:start;min-height:36px;font-size:11px}.obligation-date-context small{color:var(--text-soft,var(--muted))}
