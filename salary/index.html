@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="mobile.css?v=20261028-handset-force-1">
 <link rel="stylesheet" href="design-refresh.css?v=20261031-daylight-3">
 <link rel="stylesheet" href="hero-premium.css?v=20261101-account-gallery-1">
-<link rel="stylesheet" href="financial-story.css?v=20261126-default-salary-link-1">
+<link rel="stylesheet" href="financial-story.css?v=20261126-exact-date-filter-1">
 </head>
 <body>
 <div class="noise"></div>
@@ -87,7 +87,7 @@
 <section id="datesPage" class="page">
   <div class="sectionHead"><div><span class="eyebrow">Date manager</span><h1>إدارة تاريخ الحركات</h1><p>حدد حركة واحدة أو عدة حركات لنقلها إلى يوم وشهر آخر. تبقى قيمتها وحالتها كما هي.</p></div></div>
   <div class="panel dateManagerPanel">
-    <div class="toolbar dateToolbar"><input id="dateSearch" type="search" placeholder="ابحث عن حركة..."><select id="dateMonth" aria-label="الشهر"><option value="active">الشهر الحالي</option><option value="all">كل الأشهر</option></select><select id="dateType" aria-label="النوع"><option value="all">كل الأنواع</option><option value="income">دخل</option><option value="expense">مصروف</option><option value="transfer">حوالة</option><option value="previous">رصيد سابق</option><option value="adjustment">تعديل رصيد</option></select><select id="dateStatus" aria-label="الحالة"><option value="all">كل الحالات</option><option value="completed">تمت</option><option value="pending">لم تتم</option></select><label class="missingToggle"><input id="dateMissing" type="checkbox"> بلا تاريخ</label></div>
+    <div class="toolbar dateToolbar"><input id="dateSearch" type="search" placeholder="ابحث عن حركة..."><label class="input"><span>تاريخ محدد</span><input id="dateExact" type="date" aria-label="تصفية بتاريخ محدد"></label><select id="dateMonth" aria-label="الشهر"><option value="active">الشهر الحالي</option><option value="all">كل الأشهر</option></select><select id="dateType" aria-label="النوع"><option value="all">كل الأنواع</option><option value="income">دخل</option><option value="expense">مصروف</option><option value="transfer">حوالة</option><option value="previous">رصيد سابق</option><option value="adjustment">تعديل رصيد</option></select><select id="dateStatus" aria-label="الحالة"><option value="all">كل الحالات</option><option value="completed">تمت</option><option value="pending">لم تتم</option></select><label class="missingToggle"><input id="dateMissing" type="checkbox"> بلا تاريخ</label></div>
     <div id="datesChips" class="filterChips"></div><div class="dateActions"><label class="dateSelectAll"><input id="dateSelectAll" type="checkbox"> تحديد النتائج الظاهرة</label><span id="dateSelectionCount">لم تحدد أي حركة</span><label class="dateTarget">التاريخ الجديد <input id="dateTarget" type="date" required></label><button id="dateMoveBtn" class="btn primary" type="button" disabled>نقل الحركات المحددة</button></div>
     <div id="dateList" class="dateList"></div>
   </div>
@@ -119,8 +119,8 @@
 <script src="vendor/exceljs.min.js"></script>
 <script src="planner-excel.js?v=20261023-2"></script>
 <script src="planner.js?v=20261024-2"></script>
-<script src="financial-story.js?v=20261126-default-salary-link-1"></script>
-<script src="bootstrap-v2.js?v=20261126-default-salary-link-1"></script>
+<script src="financial-story.js?v=20261126-exact-date-filter-1"></script>
+<script src="bootstrap-v2.js?v=20261126-exact-date-filter-1"></script>
 <script src="v4.js?v=20261006-stories-2"></script>
 <script src="daily.js?v=20261006-stories-2"></script>
 <script src="ease.js?v=20261006-stories-2"></script>
