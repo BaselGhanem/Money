@@ -70,7 +70,11 @@ window.SalaryJourneyCore=(function journeyCore(){
     const days=closed?null:Math.max(0,Math.round((Date.parse(`${expected}T00:00:00Z`)-Date.parse(`${today}T00:00:00Z`))/86400000));
     const categoryMap=new Map();for(const p of paid){const cat=p.category||`غير مصنف`;categoryMap.set(cat,(categoryMap.get(cat)||0)+p.amount)}
     const categories=[...categoryMap].map(([name,amount])=>({name,amount})).sort((a,b)=>b.amount-a.amount);
-    const accountRows=[...allAccounts].map(a=>({name:a,opening:opening[a]||0,afterSalary:afterSalary[a]||0,actual:balances[a]||0,obligation:sum(outstanding.filter(x=>x.account===a),x=>x.remaining),archived:st.accounts?.[a]?.active===false})).sort((a,b)=>b.actual-a.actual);
+    // A zero closing balance does not mean an account had no impact during this salary period.
+    const touchedAccounts=new Set();
+    for(const x of during){if(!cents(x.amount))continue;if(x.account)touchedAccounts.add(x.account);if(x.type===`transfer`&&x.toAccount)touchedAccounts.add(x.toAccount)}
+    for(const x of outstanding)if(x.account)allAccounts.add(x.account);
+    const accountRows=[...allAccounts].map(a=>({name:a,opening:opening[a]||0,afterSalary:afterSalary[a]||0,actual:balances[a]||0,obligation:sum(outstanding.filter(x=>x.account===a),x=>x.remaining),estimatedObligation:outstanding.some(x=>x.account===a&&x.estimated),archived:st.accounts?.[a]?.active===false})).filter(x=>x.opening!==0||x.afterSalary!==0||x.actual!==0||x.obligation!==0||x.estimatedObligation||touchedAccounts.has(x.name)).sort((a,b)=>b.actual-a.actual);
     const unknownDates=movementRows.filter(x=>!valid(x.date)).length,unknownTimes=ledger.filter(x=>!x.time).length;
     const missingAccounts=ledger.filter(x=>!x.account||!st.accounts?.[x.account]||x.type===`transfer`&&(!x.toAccount||!st.accounts?.[x.toAccount])).length;
     const unknownObligations=items.filter(x=>x.type===`expense`&&!x.obligationId&&x.completed!==true&&fs.salaryLinked(st,x)&&!fs.salaryOccurrenceMonth(st,x)).length;
