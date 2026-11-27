@@ -1,7 +1,14 @@
 (()=>{`use strict`;
 // Presentation and accessible dialog behavior only; no access to financial state.
 const reduced=()=>matchMedia(`(prefers-reduced-motion: reduce)`).matches||document.body.classList.contains(`no-motion`);
-function syncContrast(){const hex=getComputedStyle(document.documentElement).getPropertyValue(`--accent`).trim();if(!/^#[0-9a-f]{6}$/i.test(hex))return;const channels=[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)/255).map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);const luminance=.2126*channels[0]+.7152*channels[1]+.0722*channels[2];const ink=luminance>.179?`#081014`:`#ffffff`;if(document.documentElement.style.getPropertyValue(`--button-ink`)!==ink)document.documentElement.style.setProperty(`--button-ink`,ink)}
+const nightPalette=function palette(hex){
+  const parse=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)), luminance=rgb=>rgb.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0),contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const raw=parse(/^#[0-9a-f]{6}$/i.test(hex)?hex:`#099999`),bg=parse(`#26363e`),ink=parse(`#081014`);
+  let tone=raw;
+  for(let i=0;i<=100;i++){tone=raw.map(x=>Math.round(x+(255-x)*i/100));if(contrast(tone,bg)>=5&&contrast(tone,ink)>=7)break}
+  return `#${tone.map(x=>x.toString(16).padStart(2,`0`)).join(``)}`;
+};
+function syncContrast(){const hex=getComputedStyle(document.documentElement).getPropertyValue(`--accent`).trim();if(!/^#[0-9a-f]{6}$/i.test(hex))return;const channels=[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)/255).map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);const luminance=.2126*channels[0]+.7152*channels[1]+.0722*channels[2];const ink=luminance>.179?`#081014`:`#ffffff`;if(document.documentElement.style.getPropertyValue(`--button-ink`)!==ink)document.documentElement.style.setProperty(`--button-ink`,ink);const tone=nightPalette(hex);if(document.documentElement.style.getPropertyValue(`--night-accent`)!==tone)document.documentElement.style.setProperty(`--night-accent`,tone)}
 new MutationObserver(syncContrast).observe(document.documentElement,{attributes:true,attributeFilter:[`style`]});
 syncContrast();
 document.getElementById(`toast`)?.setAttribute(`role`,`status`);

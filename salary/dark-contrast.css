@@ -1,0 +1,85 @@
+
+/* Dark theme accessibility layer. Original accent setting and light theme stay intact. */
+body:not(.light){
+ color-scheme:dark;
+ --page:#0c1216;--surface:#141e24;--surface-2:#1b282f;--surface-3:#26363e;
+ --text-strong:#f1f7f8;--text-soft:#becdd1;--hairline:#465a63;
+ --accent:var(--night-accent,#78d9d5);--brand:var(--night-accent,#78d9d5);
+ --brand-text:var(--brand);--brand-soft:color-mix(in srgb,var(--brand) 13%,var(--surface));
+ --brand-line:color-mix(in srgb,var(--brand) 50%,var(--hairline));--button-ink:#081014;
+ --success-v4:#8be7bf;--danger-v4:#ffb0b6;--warning-v4:#f6d28c;
+ --success:var(--success-v4);--danger:var(--danger-v4);--warning:var(--warning-v4);
+ --ratibi-tint:var(--brand-soft);color:var(--text-strong);
+}
+body:not(.light) .sidebar .nav :is(a[data-page],.mobileMoreBtn){color:var(--text-soft)}
+body:not(.light) .sidebar .nav :is(a[data-page],.mobileMoreBtn).active{
+ background:var(--brand-soft)!important;color:var(--text-strong)!important;
+ border:1px solid var(--brand-line)!important;box-shadow:inset 0 0 0 1px var(--brand-line);
+}
+body:not(.light) .sidebar .nav :is(a[data-page],.mobileMoreBtn).active :is(.ico,.uiIcon,i){color:var(--brand-text)!important;background:transparent!important}
+body:not(.light) .sidebar .nav :is(a[data-page],.mobileMoreBtn).active svg{color:var(--brand-text)!important;stroke:currentColor!important}
+body:not(.light) .sidebar .nav .mobileMoreBtn.active>span{color:var(--text-strong)!important}
+body:not(.light) .mobileAddIcon,body:not(.light) .fabToggle,body:not(.light) .btn.primary,body:not(.light) .brandMark,body:not(.light) .authLogo,body:not(.light) .loaderMark{background:var(--brand)!important;color:var(--button-ink)!important;border-color:var(--brand)!important}
+body:not(.light) .mobileAddIcon svg,body:not(.light) .fabToggle svg{color:var(--button-ink)!important;stroke:currentColor!important}
+body:not(.light) :is(.menuIcon,.fabMenu .uiIcon,.installCard summary,.settingNumber,.comboOption.selected,.accountLogo,.softBadge,.pe-date-icon,.categoryFilterButton i,.categoryControlStats>span>i){color:var(--brand-text)!important}
+body:not(.light) :is(.menuLink.active,.reportTabs button.active,.kindChoices button.active,.kindChoices button[aria-pressed=true],.sectionSpy button.active,.pe-quick-btn.is-selected){color:var(--text-strong)!important;background:var(--brand-soft)!important;border-color:var(--brand-line)!important}
+body:not(.light) .menuLink.active .menuIcon{color:var(--brand-text)!important}
+body:not(.light) .tx:is(.isCompleted,.isPending){opacity:1!important}
+body:not(.light) .tx .txMain>strong{color:var(--text-strong)}
+body:not(.light) .tx .txMain>span,body:not(.light) .tx .txMain small{color:var(--text-soft)}
+body:not(.light) .badge,body:not(.light) .softBadge{background:var(--surface-3);color:var(--text-strong);opacity:1}
+body:not(.light) .tx.isCompleted .statusBadge{background:#183c33;color:#a3edca;border:1px solid #387864}
+body:not(.light) .tx.isPending .statusBadge{background:#443724;color:#f6d28c;border:1px solid #8c7347}
+body:not(.light) .fs-policy-badge{background:#203c40!important;color:#c8eeeb!important;border:1px solid #466c70;opacity:1}
+body:not(.light) .tx .amount.obligationAmount{color:var(--text-strong)}
+body:not(.light) .tx.isCompleted .amount.obligationAmount{color:var(--success)}
+body:not(.light) .tx .amount.obligationAmount small{color:var(--text-soft)}
+body:not(.light) .completionToggle input+span{border-color:#6f8790;color:var(--text-soft)}
+body:not(.light) .completionToggle input:checked+span{background:#90d9ba!important;color:#0c251c!important;border-color:#90d9ba!important;opacity:1!important}
+body:not(.light) .completionToggle input:disabled+span{opacity:1!important;cursor:default}
+body:not(.light) .obligationProgress,body:not(.light) .sj-progress{background:#40525b}
+body:not(.light) .obligationProgress>i,body:not(.light) .sj-progress>i{background:#79d6b8!important}
+body:not(.light) :is(.amount.income,.txIcon.income,.quickCard.income strong){color:var(--success)}
+body:not(.light) :is(.amount.expense,.txIcon.expense,.quickCard.expense strong,.error){color:var(--danger)}
+body:not(.light) :is(.amount.transfer,.txIcon.transfer){color:var(--brand-text)}
+body:not(.light) :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]){
+ caret-color:var(--brand-text);
+}
+body:not(.light) :is(input,textarea)::placeholder{color:var(--text-soft);opacity:1}
+body:not(.light) select option,body:not(.light) select optgroup{background:#1b282f;color:#f1f7f8}
+body:not(.light) :is(.input input,.input textarea,.input select,.toolbar>input,.toolbar>select,.comboInput,.circleBtn,.btn.ghost,.edit,.movementMore>summary){border-color:var(--hairline)}
+body:not(.light) :is(.btn.ghost,.circleBtn,.edit,.movementMore>summary,.movementMoreMenu button){color:var(--text-strong)}
+body:not(.light) :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--brand-text)!important;outline-offset:3px}
+body:not(.light) :is(.btn,button):disabled{opacity:.75}
+body:not(.light) .categoryMetricIcon{background:#27384e!important;color:#b1ccff!important}
+body:not(.light) .categoryMetric:nth-child(2) .categoryMetricIcon{background:#4a2937!important;color:#ffb6c4!important}
+body:not(.light) .categoryMetric:nth-child(3) .categoryMetricIcon{background:#203e36!important;color:#a1ebcb!important}
+body:not(.light) .categoryMetric:nth-child(4) .categoryMetricIcon{background:#3b2e4c!important;color:#dec3ff!important}
+body:not(.light) :is(.categoryViewTabs button[aria-selected=true],.categoriesDashboard .btn.primary,.categoryControlStats .primary){background:var(--brand)!important;color:var(--button-ink)!important;border-color:var(--brand)!important}
+body:not(.light) .recurrenceSwitch[aria-checked=true]{background:var(--brand)!important;border-color:var(--brand)!important}
+body:not(.light) #financialStoryPage{--fs-teal:#8de0db;--fs-line:#465a63;--fs-text:var(--text-strong)}
+body:not(.light) #financialStoryContent :is(.fs-header p,.fs-confidence,.fs-chapter p,th,.fs-line small,.fs-muted,.fs-footer-note){color:var(--text-soft);opacity:1}
+body:not(.light) #financialStoryContent .fs-category .fs-line{opacity:1}
+body:not(.light) #financialStoryContent .fs-opening>span{color:#c5f1ed}
+body:not(.light) #fsPolicyForm .fs-policy-note strong{color:var(--brand-text)}
+body:not(.light) #salaryJourneyPage :is(.sj-warn,.sj-negative .sj-money){color:var(--danger)}
+body:not(.light) #salaryJourneyPage .sj-positive .sj-money{color:var(--success)}
+body:not(.light) #salaryJourneyPage .sj-axis,body:not(.light) #salaryJourneyPage .sj-connector{opacity:.75}
+body:not(.light) #salaryJourneyPage .sj-hero{background:radial-gradient(ellipse at 0% 100%,#12646b 0%,transparent 55%),linear-gradient(125deg,#082f3a,#07505a 74%,#07656c)}
+body:not(.light) #salaryJourneyPage .sj-hero .sj-money,body:not(.light) #salaryJourneyPage .sj-hero .sj-money small{color:#fff;opacity:1}
+body:not(.light) #dashboardPage .dailyHero{background:linear-gradient(128deg,#073e46 5%,#07535d 55%,#086b70 135%)!important}
+body:not(.light) #dashboardPage .dailyHero>span,body:not(.light) #dashboardPage .dailyHero>small{color:#e7f8f7!important}
+body:not(.light) #dashboardPage .dailyHero .heroAccount{color:#fff!important;border-color:#76aeb1!important;background:#ffffff10!important}
+body:not(.light) #dashboardPage .dailyHero .heroAccount :is(strong,span){color:#fff!important}
+body:not(.light) #dashboardPage .dailyHero .heroAccount strong.negative{color:#ffd6cf!important}
+body:not(.light) #dashboardPage .dailyHero>.btn.primary{background:#e7faf7!important;color:#064b4d!important;border-color:#e7faf7!important}
+body:not(.light) :is(#transactionForm,#transferForm) .pe-day.is-today{border-color:var(--brand)}
+body:not(.light) :is(#transactionForm,#transferForm) :is(.pe-day.is-selected,.pe-done,.pe-pad-done){background:var(--brand)!important;color:var(--button-ink)!important;border-color:var(--brand)!important}
+body:not(.light) :is(#transactionForm,#transferForm) .modalActions .btn.primary{background:var(--brand)!important;color:var(--button-ink)!important;border-color:var(--brand)!important}
+body:not(.light) .planning-shell{--plan-soft:#d4ebe5;--plan-line:#91b9b3;--plan-ink:#fff7df}
+body:not(.light) .planning-dialog.is-entry .entry-pane input::placeholder{color:#cce4df;opacity:1}
+body:not(.light) .planning-dialog.is-entry :is(.entry-optional,.entry-note,.entry-progress){color:#d4ebe5}
+body:not(.light) .planning-shell .planning-exit{opacity:1}
+body:not(.light) .planning-shell .planning-primary{background:#fff7df!important;color:#004b4e!important;border-color:#fff7df!important}
+body:not(.light) .planning-shell :is(.planning-item-details input,.planning-item-details select,.planning-dialog input,.planning-dialog select){color:var(--plan-ink)}
+body:not(.light) .planning-shell select option{background:#005456;color:#fff7df}
