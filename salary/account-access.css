@@ -1,3 +1,7 @@
+.auth{overflow-y:auto;overscroll-behavior:contain}
+.authFormWrap{min-width:0}
+.authCard form .btn{margin-top:0}
+.authCard .rememberDevice{margin:0}
 .authFormWrap>.authCard{max-width:440px;width:100%}
 .authCard form{display:grid;gap:14px;min-width:0}
 .authCard form.hidden,.usernameAccountPanel form.hidden{display:none!important}
