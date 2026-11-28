@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),mobile=matchMedia(`(max-width:760px), (p
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,`0`)}-${String(d.getDate()).padStart(2,`0`)}`;
 const fromIso=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)?new Date(`${s}T12:00:00`):new Date();
 const offsetDay=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
-const months=[`كانون الثاني`,`شباط`,`آذار`,`نيسان`,`أيار`,`حزيران`,`تموز`,`آب`,`أيلول`,`تشرين الأول`,`تشرين الثاني`,`كانون الأول`];
+const months=[`يناير`,`فبراير`,`مارس`,`أبريل`,`مايو`,`يونيو`,`يوليو`,`أغسطس`,`سبتمبر`,`أكتوبر`,`نوفمبر`,`ديسمبر`];
 const dayNames=[`أحد`,`اثنين`,`ثلاثاء`,`أربعاء`,`خميس`,`جمعة`,`سبت`];
 const pretty=s=>{const d=fromIso(s);return `${dayNames[d.getDay()]}، ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`};
 const clickButton=(text,cls)=>{const b=document.createElement(`button`);b.type=`button`;b.className=cls;b.textContent=text;return b};
