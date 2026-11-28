@@ -225,3 +225,12 @@ body.no-motion #dashboardPage .dailyHero #heroAccounts .heroAccount::after {anim
  #dashboardPage #dailyHome .dailyHero #heroAccounts .heroAccountName{font-size:12px;line-height:1.4}
  #dashboardPage #dailyHome .dailyHero #heroAccounts .heroAccount strong{font-size:clamp(12px,3.6vw,15px);line-height:1.35}
 }
+
+/* Account forecast: due obligations only, independent of historical salary filter. */
+#dashboardPage #dailyHome .dailyHero #heroAccounts .heroAccount{min-height:136px;justify-content:flex-start;gap:6px}
+#dashboardPage #dailyHome .dailyHero #heroAccounts .heroAccountForecast{display:grid;gap:5px;position:relative;z-index:1;margin-top:4px;padding-top:8px;border-top:1px solid rgba(229,255,249,.22);width:100%;font:400 10px/1.5 Almarai,system-ui,sans-serif;color:#d6ecec!important}
+#dashboardPage #dailyHome .dailyHero #heroAccounts .heroForecastLine{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#dashboardPage #dailyHome .dailyHero #heroAccounts .heroForecastLine bdi{font:700 11px/1.5 Almarai,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:#f4ffff!important}
+#dashboardPage #dailyHome .dailyHero #heroAccounts .heroForecastDelta{opacity:.9}
+#dashboardPage #dailyHome .dailyHero #heroAccounts .heroForecastLine bdi.heroForecastNegative{color:#ffd1c8!important}
+@media(max-width:760px){#dashboardPage #dailyHome .dailyHero #heroAccounts .heroAccount{min-height:116px;gap:4px}#dashboardPage #dailyHome .dailyHero #heroAccounts .heroAccountForecast{margin-top:2px;padding-top:6px;gap:4px}}
