@@ -9,7 +9,7 @@ function dock(scope,selectors){
  const anchor=nodes[0];anchor.before(bar);nodes.forEach(node=>bar.append(node));docks.push(bar);
 }
 function init(){
- dock(`#transactionsPage .panel`,[`.mobileFilterToggle`,`.toolbar`,`#transactionsChips`,`#accountCurrentBalance`]);
+ // Transactions use their own two-column journal layout.
  dock(`#reportsPage .panel`,[`#reportTabs`,`.mobileFilterToggle`,`.toolbar`,`#reportsChips`,`#reportSummary`]);
  dock(`#obligationsPage`,[`#obligationMetrics`,`.mobileFilterToggle`,`.toolbar`]);
  dock(`#pendingPage .panel`,[`.mobileFilterToggle`,`.toolbar`]);
