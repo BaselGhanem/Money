@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="premium-entry.css?v=20261127-premium-entry-1">
 <link rel="stylesheet" href="salary-journey.css?v=20261127-salary-journey-1">
 <link rel="stylesheet" href="dark-contrast.css?v=20261127-dark-contrast-system-1">
+<link rel="stylesheet" href="account-access.css?v=20261129-username-1">
 </head>
 <body>
 <div class="noise"></div>
@@ -37,7 +38,20 @@
 <script src="loading-stories.js?v=20261102-focus-1"></script>
 <section id="auth" class="auth hidden">
   <div class="authVisual"><div class="authBadge"><i></i><span>مساحتك المالية الخاصة</span></div><div><h1>راتبك.<br>حساباتك.<br>قرارك.</h1><p>مركز مالي شخصي يجمع الراتب والمصاريف والحوالات والحسابات ضمن تجربة واحدة واضحة.</p></div></div>
-  <div class="authFormWrap"><form id="loginForm" class="authCard"><div class="authLogo">ر</div><h2>أهلًا باسل</h2><p>أدخل كلمة السر لفتح مساحة العمل المالية.</p><label class="input"><span>كلمة السر</span><input type="text" name="username" autocomplete="username" value="Basel" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"><input id="passwordInput" type="password" inputmode="numeric" autocomplete="current-password" required></label><label class="rememberDevice"><input id="rememberDevice" type="checkbox"><span>تذكرني على هذا الجهاز</span></label><button class="btn primary wide" type="submit">فتح النظام</button><div id="loginError" class="error" role="alert"></div></form></div>
+  <div class="authFormWrap"><div class="authCard">
+    <form id="loginForm"><div class="authLogo">ر</div><h2>اهلا بعودتك</h2><p>ادخل اسم المستخدم وكلمة السر لفتح حسابك</p>
+    <label class="input"><span>اسم المستخدم</span><input id="usernameInput" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" required maxlength="30" pattern="[A-Za-z][A-Za-z0-9_]{2,29}"></label>
+    <label class="input"><span>كلمة السر</span><input id="passwordInput" type="password" autocomplete="current-password" required></label>
+    <label class="rememberDevice"><input id="rememberDevice" type="checkbox"><span>تذكرني على هذا الجهاز</span></label><button class="btn primary wide" type="submit">فتح النظام</button><div id="loginError" class="error" role="alert"></div>
+    <button id="showRegistration" class="btn ghost wide" type="button">ليس لديك حساب؟ سجل الان</button>
+    <details class="accountLegacy"><summary>لدي حساب سابق بدون اسم مستخدم</summary><p>افتح حسابك الحالي مرة واحدة، ثم فعل اسم مستخدم من الاعدادات مع الاحتفاظ بنفس بياناتك</p><button id="legacyAccountLogin" type="button" class="btn ghost wide">فتح حسابي الحالي عبر Google</button></details></form>
+    <form id="registrationForm" class="hidden"><h2>حساب جديد</h2><p>مساحة مستقلة وفارغة لبياناتك المالية</p>
+    <label class="input"><span>اسم المستخدم</span><input id="registerUsername" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" required maxlength="30" pattern="[A-Za-z][A-Za-z0-9_]{2,29}"></label>
+    <small class="fieldHelp">من 3 الى 30 حرفا انجليزيا او رقما، يبدا بحرف ويمكن استخدام _</small>
+    <label class="input"><span>كلمة السر</span><input id="registerPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="input"><span>تاكيد كلمة السر</span><input id="registerPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div id="registerError" class="error" role="alert"></div><button class="btn primary wide" type="submit">انشاء حساب</button><button id="backToLogin" class="btn ghost wide" type="button">لدي حساب، تسجيل الدخول</button></form>
+  </div></div>
 </section>
 <div id="app" class="app hidden">
 <aside class="sidebar">
@@ -116,7 +130,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="sync-core.js?v=20261102-history-safe-2"></script>
-<script src="safe-cloud-sync.js?v=20261102-conflict-safe-2"></script>
+<script src="safe-cloud-sync.js?v=20261129-username-1"></script>
 <script src="planner-core.js?v=20261023-2"></script>
 <script src="planner-pdf.js?v=20261023-2"></script>
 <script src="vendor/exceljs.min.js"></script>
@@ -125,7 +139,8 @@
 <script src="financial-story.js?v=20261127-salary-occurrence-3"></script>
 <script src="salary-journey-core.js?v=20261127-salary-journey-active-accounts-2"></script>
 <script src="salary-journey.js?v=20261127-salary-journey-1"></script>
-<script src="bootstrap-v2.js?v=20261128-account-forecast-1"></script>
+<script src="account-access.js?v=20261129-username-1"></script>
+<script src="bootstrap-v2.js?v=20261129-username-1"></script>
 <script src="v4.js?v=20261128-filter-collapse-1"></script>
 <script src="daily.js?v=20261127-premium-entry-1"></script>
 <script src="ease.js?v=20261127-premium-entry-1"></script>

@@ -6,6 +6,8 @@ const KEY=`salary_manager_v2`,META=`money.cloud.meta.salary.v2`,RECOVERY=`money.
 const nativeSet=Storage.prototype.setItem,nativeRemove=Storage.prototype.removeItem;
 const parse=raw=>{try{return JSON.parse(raw||`null`)}catch{return null}};
 const read=()=>parse(localStorage.getItem(KEY));
+const OWNER=`money.salary.local-owner.v1`,ACCOUNT_CACHE=`money.salary.account-cache.v1`;
+let accountTransition=null;
 const clientId=crypto.randomUUID?.()||`salary_${Date.now()}_${Math.random()}`;
 let user=null,db=null,auth=null,unsubscribe=null,ready=false,writing=false,again=false,timer=null,base=null,blocked=false,remoteConflict=null,view=core.copy(read()),generation=0,deferred=false,serverEpoch=null;
 let resolveInitialAuth;
@@ -134,6 +136,8 @@ function schedule(){
 }
 Storage.prototype.setItem=function(key,value){
  if(this!==localStorage||key!==KEY)return nativeSet.call(this,key,value);
+ const localOwner=localStorage.getItem(OWNER);
+ if(user&&localOwner&&localOwner!==user.uid)throw new Error(`تم تغيير الحساب في نافذة اخرى، سجل الدخول مجددا`);
  const next=parse(String(value));if(!next)throw new Error(`Invalid salary state`);
  const stored=read();let result=next;
  // A stale tab must not replace another tab's newly recorded movements.
@@ -151,6 +155,8 @@ Storage.prototype.removeItem=function(key){
  return nativeRemove.call(this,key);
 };
 window.addEventListener(`storage`,event=>{
+ if(event.key===OWNER&&user&&event.newValue!==user.uid){ready=false;blocked=true;generation++;clearTimeout(timer);window.dispatchEvent(new Event(`salary:account-changed`));return}
+ if(!user||localStorage.getItem(OWNER)!==user.uid)return;
  if(event.key!==KEY||!event.newValue)return;
  const incoming=parse(event.newValue);if(!incoming)return;
  // Keep an existing form intact; the next atomic write reconciles against its view.
@@ -184,7 +190,9 @@ async function initialize(){
 }
 function listen(){
  if(unsubscribe)unsubscribe();
+ const owner=user.uid;
  unsubscribe=reference().onSnapshot(snapshot=>{
+  if(user?.uid!==owner)return;
   if(!snapshot.exists||snapshot.metadata?.hasPendingWrites||blocked||!ready)return;
   const data=snapshot.data();if(observeEpoch(data)){clearTimeout(timer);again=false;blocked=false;setBase(data.payload);apply(data.payload);return}
   if(data.clientId===clientId||core.equal(data.payload,base))return;
@@ -233,13 +241,52 @@ window.salarySync={
  connect:async()=>{
   await initialAuth;
   if(!auth)throw new Error(`تعذر الاتصال بقاعدة البيانات`);
-  if(!user)await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-  if(!user||!ready)await new Promise((resolve,reject)=>{
-   const timeout=setTimeout(()=>{window.removeEventListener(`salary:sync-ready`,check);reject(new Error(`تعذر تحميل البيانات المشتركة`))},20000);
-   const check=()=>{if(user&&ready&&!blocked){clearTimeout(timeout);window.removeEventListener(`salary:sync-ready`,check);resolve()}};
-   window.addEventListener(`salary:sync-ready`,check);check();
-  });
-  if(blocked)throw new Error(`يوجد اختلاف في البيانات يحتاج مراجعة`);
+  if(!user)throw new Error(`سجل الدخول باسم المستخدم وكلمة السر`);
+  if(!ready||blocked)throw new Error(blocked?`يوجد اختلاف في البيانات يحتاج مراجعة`:`لم يكتمل تحميل البيانات، حاول مجددا`);
+ },
+ passwordLogin:(username,password)=>authenticateAccount(`login`,username,password),
+ registerAccount:(username,password)=>authenticateAccount(`register`,username,password),
+ legacyLogin:()=>authenticateAccount(`legacy`),
+ verifiedBackup:async()=>{
+  await initialAuth;
+  if(!user||!ready||blocked||writing)throw new Error(`انتظر اكتمال اتصال حسابك الحالي`);
+  const owner=user.uid;await flush();
+  if(blocked||writing||again||user?.uid!==owner)throw new Error(`تعذر التحقق من اخر التغييرات`);
+  const snap=await reference().get({source:`server`});
+  if(!snap.exists||!core.financialEqual(snap.data().payload,read()))throw new Error(`النسخة السحابية غير مطابقة، حاول بعد اكتمال المزامنة`);
+  const payload=core.copy(snap.data().payload);
+  payload._accountBackup={uid:owner,exportedAt:new Date().toISOString(),source:`verified-server`,revision:snap.data().revision||0};
+  return payload;
+ },
+ accountInfo:()=>({signedIn:!!user,ready:ready&&!blocked,uid:user?.uid||null,username:accountUsername(user),linked:!!user?.providerData?.some(provider=>provider.providerId===`password`),verified:!!user&&localStorage.getItem(`money.salary.username-verified.${user.uid}`)===`1`}),
+ linkUsername:async(username,password)=>{
+  await initialAuth;
+  if(!user||!ready||blocked||writing)throw new Error(`انتظر اكتمال تحميل بيانات حسابك قبل الربط`);
+  const email=accountEmail(username),owner=user.uid;
+  if(String(password||``).length<8)throw new Error(`كلمة السر يجب ان تكون 8 احرف على الاقل`);
+  const linked=user.providerData?.find(provider=>provider.providerId===`password`);
+  if(linked&&linked.email!==email)throw new Error(`اسم المستخدم مرتبط بالفعل، استخدم نفس الاسم لاتمام الفحص`);
+  await flush();
+  if(!ready||blocked||user?.uid!==owner||writing||again||!core.financialEqual(read(),base))throw new Error(`لم يتاكد حفظ اخر التغييرات، حاول مجددا قبل الربط`);
+  const snapshot=await reference().get({source:`server`});
+  if(!snapshot.exists||!core.financialEqual(snapshot.data().payload,read()))throw new Error(`النسخة السحابية غير مطابقة، لم يتم تعديل طريقة الدخول`);
+  checkpoint(`before-username-link`,read());
+  const result=linked?{user:auth.currentUser}:await auth.currentUser.linkWithCredential(firebase.auth.EmailAuthProvider.credential(email,password));
+  if(result.user.uid!==owner)throw new Error(`لم يتطابق معرف الحساب، تم ايقاف المتابعة`);
+  // Verify the new credential independently; never sign the active account out.
+  let verifier;
+  try{
+   verifier=firebase.initializeApp(config,`salary-credential-check-${Date.now()}`);
+   const verifyAuth=verifier.auth();await verifyAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+   const verified=await verifyAuth.signInWithEmailAndPassword(email,password);
+   if(verified.user.uid!==owner)throw new Error(`تعذر التحقق من هوية الحساب`);
+   const verifiedSnapshot=await verifier.firestore().collection(`moneyUsers`).doc(owner).collection(`apps`).doc(`salary`).get({source:`server`});
+   if(!verifiedSnapshot.exists||!core.financialEqual(verifiedSnapshot.data().payload,snapshot.data().payload))throw new Error(`تعذر التحقق من البيانات بعد الربط`);
+  }finally{if(verifier){try{await verifier.auth().signOut()}finally{await verifier.delete()}}}
+  nativeSet.call(localStorage,OWNER,owner);
+  nativeSet.call(localStorage,`money.salary.username-verified.${owner}`,`1`);
+  window.dispatchEvent(new Event(`salary:account-ready`));
+  return {username:normalizeUsername(username),verified:true};
  },
  retry:()=>{blocked=false;if(ready)schedule();else if(user)initialize().then(listen).catch(handleError)}
 };
@@ -248,9 +295,54 @@ if(!window.firebase){setStatus(`offline`,`محفوظ على الجهاز · ال
 const app=firebase.apps.length?firebase.app():firebase.initializeApp(config);auth=firebase.auth(app);db=firebase.firestore(app);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(handleError);
 auth.onAuthStateChanged(async current=>{
- resolveInitialAuth();generation++;clearTimeout(timer);if(unsubscribe){unsubscribe();unsubscribe=null}user=current;ready=false;base=null;blocked=false;
- if(!user){setStatus(`offline`,`السحابة غير متصلة · اربط حسابك لعرض الارصدة`);return}
- nativeSet.call(localStorage,LINKED,`1`);
- try{setStatus(`syncing`,`جار فحص النسخ قبل المزامنة`);await initialize();if(user)listen();window.dispatchEvent(new Event(`salary:sync-ready`))}catch(error){handleError(error)}
+ if(accountTransition)return;
+ if(user?.uid===current?.uid&&ready){resolveInitialAuth();return}
+ try{await adoptAccount(current)}catch(error){handleError(error)}finally{resolveInitialAuth()}
 });
+function normalizeUsername(value){
+ const username=String(value||``).trim().toLowerCase();
+ if(!/^[a-z][a-z0-9_]{2,29}$/.test(username))throw new Error(`اسم المستخدم من 3 الى 30 حرفا انجليزيا او رقما، يبدا بحرف ويمكن استخدام _`);
+ return username;
+}
+function accountEmail(username){return `${normalizeUsername(username)}@users.moneywithbasel.firebaseapp.com`}
+function accountUsername(current){const email=current?.providerData?.find(provider=>provider.providerId===`password`)?.email||``;return email.endsWith(`@users.moneywithbasel.firebaseapp.com`)?email.split(`@`)[0]:``}
+function emptyAccount(username){
+ const now=new Date(),month=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,`0`)}`;
+ return {activeMonth:month,settings:{siteName:`فلوسي`,subtitle:`Financial OS`,userName:username||``,currency:`د.أ`,theme:`dark`,accent:`#099999`,motion:true,privacy:false,defaultAccount:``,budget:0,templatesDismissed:true},accounts:{},months:{[month]:{items:[],transfers:[]}},categories:[],recurrences:[],paymentAudit:{}};
+}
+async function adoptAccount(current,options={}){
+ generation++;clearTimeout(timer);if(unsubscribe){unsubscribe();unsubscribe=null}
+ const previousUser=user,previousOwner=localStorage.getItem(OWNER);
+ ready=false;base=null;blocked=false;again=false;deferred=false;remoteConflict=null;serverEpoch=null;
+ if(!current){user=null;setStatus(`offline`,`السحابة غير متصلة`);window.dispatchEvent(new Event(`salary:account-ready`));return}
+ if((previousOwner&&previousOwner!==current.uid)||(!previousOwner&&options.isolate)){
+  const previous=read();
+  checkpoint(`before-account-switch`,previous);
+  if(previous)nativeSet.call(localStorage,`${ACCOUNT_CACHE}.${previousOwner||previousUser?.uid||`legacy`}`,JSON.stringify(previous));
+  const saved=parse(localStorage.getItem(`${ACCOUNT_CACHE}.${current.uid}`));
+  // Never seed a new principal with the previous principal's financial state.
+  const next=options.register?emptyAccount(options.username):saved||emptyAccount(options.username||accountUsername(current));
+  nativeSet.call(localStorage,OWNER,current.uid);
+  nativeSet.call(localStorage,KEY,JSON.stringify(next));view=core.copy(next);
+ }
+ user=current;nativeSet.call(localStorage,OWNER,current.uid);nativeSet.call(localStorage,LINKED,`1`);
+ setStatus(`syncing`,`جار فحص النسخ قبل المزامنة`);
+ await initialize();if(user?.uid===current.uid){listen();publishToApp(read());window.dispatchEvent(new Event(`salary:sync-ready`));window.dispatchEvent(new Event(`salary:account-ready`))}
+}
+async function authenticateAccount(mode,username,password){
+ await initialAuth;
+ if(!auth)throw new Error(`تعذر الاتصال بخدمة تسجيل الدخول`);
+ if(accountTransition||writing)throw new Error(`انتظر اكتمال العملية الحالية`);
+ if(mode!==`legacy`)accountEmail(username);
+ if(mode===`register`&&String(password||``).length<8)throw new Error(`كلمة السر يجب ان تكون 8 احرف على الاقل`);
+ accountTransition={mode};
+ try{
+  const result=mode===`legacy`?await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()):mode===`register`?await auth.createUserWithEmailAndPassword(accountEmail(username),password):await auth.signInWithEmailAndPassword(accountEmail(username),password);
+  await adoptAccount(result.user,{isolate:mode!==`legacy`,register:mode===`register`,username});
+  if(!ready||blocked)throw new Error(`تعذر تحميل البيانات، لم يكتمل فتح الحساب`);
+  if(mode!==`legacy`)nativeSet.call(localStorage,`money.salary.username-verified.${result.user.uid}`,`1`);
+  return {username:accountUsername(result.user),uid:result.user.uid};
+ }catch(error){if(auth.currentUser&&user?.uid!==auth.currentUser.uid){ready=false;base=null}throw error}
+ finally{accountTransition=null}
+}
 })();
