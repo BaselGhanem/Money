@@ -2,7 +2,7 @@
 const C=window.SalaryPlannerCore,$=selector=>document.querySelector(selector),escape=value=>String(value??``).replace(/[&<>"']/g,c=>({[`&`]:`&amp;`,[`<`]:`&lt;`,[`>`]:`&gt;`,[`"`]:`&quot;`,[`'`]:`&#39;`}[c]));
 const icon=name=>`<i class="ph ph-${name}" aria-hidden="true"></i>`;
 const number=value=>new Intl.NumberFormat(`en-GB`,{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);
-const dateLabel=date=>C.validDate(date)?new Intl.DateTimeFormat(`ar-JO`,{day:`numeric`,month:`long`,year:`numeric`}).format(new Date(`${date}T12:00:00`)):``;
+const dateLabel=date=>C.validDate(date)?new Intl.DateTimeFormat(`ar-EG`,{day:`numeric`,month:`long`,year:`numeric`}).format(new Date(`${date}T12:00:00`)):``;
 const uid=()=>crypto.randomUUID?.()||`plan_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 const statuses={keep:`ضمن الخطة`,skip:`تخطي هذه الدورة`,deferred:`مؤجل`,pause:`إيقاف`,end:`إنهاء التكرار`,delete:`محذوف من الخطة`};
 let plan=null,editing=false,saveTimer=0,returnToReport=false,noticeTimer=0,addFromIntro=false,addReturnPhase=null,addReturnStep=0;
