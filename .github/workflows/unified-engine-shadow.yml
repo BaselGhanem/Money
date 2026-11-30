@@ -25,14 +25,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ['01,03,05,06,07,11,12,13','02,04,08,10,14','09']
+        group: ['01,03,05,06,07,11,12,13,15','02,04,08,10,14,16','09']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --with-deps chromium
-      - name: UAT on unified read surfaces
+      - name: UAT on unified financial and transaction surfaces
         env:
           UAT_ONLY: ${{ matrix.group }}
         run: |

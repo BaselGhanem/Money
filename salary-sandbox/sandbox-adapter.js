@@ -31,8 +31,7 @@
   if(this!==localStorage||key!==KEY)return nativeSet.call(this,key,value);
   const next=JSON.parse(String(value));if(next?._sandboxMarker!==MARKER)throw Error(`Only sandbox data is accepted`);
   const stored=read();let result=next;
-  if(view&&stored&&!core.equal(view,stored))result=core.merge(view,next,stored);
-  if(window.UnifiedSandboxBridge?.enabled()&&window.UnifiedTransactionEngine){const gateway=window.UnifiedTransactionEngine.create(window.UnifiedFinancialEngine,core,window.FinancialStory);result=gateway.prepare(stored,result).state;}else if(view)core.merge(view,result,result);
+  if(window.UnifiedSandboxBridge?.enabled()&&window.UnifiedTransactionEngine){const gateway=window.UnifiedTransactionEngine.create(window.UnifiedFinancialEngine,core,window.FinancialStory);result=gateway.prepare(view||stored,next,{remote:stored}).state;}else{if(view&&stored&&!core.equal(view,stored))result=core.merge(view,next,stored);if(view)core.merge(view,result,result);}
   if(stored?.months&&window.FinancialStory?.validateLockedChanges&&!window.FinancialStory.validateLockedChanges(stored,result))throw new core.SyncConflict(`closed salary cycle modification`);
   nativeSet.call(this,key,JSON.stringify(result));view=core.copy(result);
   if(!core.equal(result,next)&&!formOpen())queueMicrotask(publish);

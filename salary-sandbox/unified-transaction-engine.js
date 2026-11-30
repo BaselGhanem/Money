@@ -16,6 +16,7 @@
     if(prior&&prior.month===month&&prior.kind===kind&&S.equal(prior.record,x))continue;
     if(!dateOK(x.date)||!timeOK(x.time)&&(!prior||x.time!==prior.record.time)&&!x.generatedRecurring)fail(`INVALID_DATE_TIME`,x.id);
     if(!Number.isFinite(Number(x.amount))||x.amount===null||x.amount===``)fail(`INVALID_AMOUNT`,x.id);
+    if(kind===`items`&&prior?.record.completed===true&&F?.anchor?.(prior.record)&&!S.equal(prior.record,x))fail(`CONFIRMED_SALARY_IMMUTABLE`,x.id);
     if(kind===`transfers`){if(!Object.hasOwn(next.accounts||{},x.from)||!Object.hasOwn(next.accounts||{},x.to)||x.from===x.to||E.cents(x.amount)<=0)fail(`INVALID_TRANSFER`,x.id)}
     else{if(!Object.hasOwn(next.accounts||{},x.account)||![`income`,`expense`,`previous`,`adjustment`].includes(x.type))fail(`INVALID_ACCOUNT_OR_TYPE`,x.id);
      if([`income`,`expense`].includes(x.type)&&E.cents(x.amount)<0)fail(`INVALID_AMOUNT`,x.id);
@@ -23,6 +24,7 @@
      if(x.completed===true&&(x.salaryInstallmentOf||F?.anchor?.(x))&&E.create(next,{asOf}).records().find(r=>r.id===x.id)?.at>asOf)fail(`FUTURE_SALARY`,x.id);
     }
    }
+   for(const [id,p] of old)if(!seen.has(id)&&p.record.completed===true&&F?.anchor?.(p.record))fail(`CONFIRMED_SALARY_IMMUTABLE`,id);
    // Core validation operates on a copy; retain original stored schema and derive only open parent balances.
    const checked=S.validateAndRecompute(copy(next));
    const derived=new Map(records(checked).map(v=>[v.record.id,v.record]));
@@ -40,7 +42,7 @@
    const remove=v=>{draft.months[v.month][v.kind]=draft.months[v.month][v.kind].filter(x=>x.id!==v.record.id)};
    function receipt(action,payment,before,eventId){if(!eventId||draft.paymentAudit?.[eventId])fail(`INVALID_AUDIT_ID`,eventId);draft.paymentAudit||={};draft.paymentAudit[eventId]={id:eventId,action,paymentId:payment.id,obligationId:payment.obligationId,recordedAt:createdAt,method:payment.paymentMethod||`legacy`,before:before?copy(before):null,after:action===`delete`?null:copy(payment)}}
    const kind=command.kind;
-   if(kind===`upsert`){const x=command.record,prior=find(x.id);if(!dateOK(x.date))fail(`INVALID_DATE_TIME`,x.id);if(prior&&prior.kind!==command.collection)fail(`MOVEMENT_KIND_CHANGED`,x.id);if(prior&&command.createOnly){if(S.equal(prior.record,x))return draft;fail(`DUPLICATE_ID`,x.id)}if(prior)remove(prior);add(command.collection,x);if(x.obligationId)receipt(prior?`edit`:`create`,x,prior?.record,command.auditId)}
+   if(kind===`upsert`){const x=command.record,prior=find(x.id);if(![`items`,`transfers`].includes(command.collection))fail(`INVALID_COLLECTION`,x.id);if(!dateOK(x.date))fail(`INVALID_DATE_TIME`,x.id);if(prior&&prior.kind!==command.collection)fail(`MOVEMENT_KIND_CHANGED`,x.id);if(prior&&command.createOnly){if(S.equal(prior.record,x))return draft;fail(`DUPLICATE_ID`,x.id)}if(prior)remove(prior);add(command.collection,x);if(x.obligationId)receipt(prior?`edit`:`create`,x,prior?.record,command.auditId)}
    else if(kind===`delete`){const prior=find(command.id);if(!prior)fail(`NOT_FOUND`,command.id);if(records(draft).some(v=>v.record.obligationId===command.id))fail(`PARENT_HAS_PAYMENTS`,command.id);if(prior.record.obligationId)receipt(`delete`,prior.record,prior.record,command.auditId);const rule=(draft.recurrences||[]).find(r=>r.id===prior.record.recurrenceId);if(rule){rule.skippedMonths=[...new Set([...(rule.skippedMonths||[]),prior.record.recurrenceMonth||prior.month])]}remove(prior)}
    else if(kind===`pay`){const x=command.record,prior=find(x.id),parent=find(x.obligationId)?.record;if(prior){if(S.equal(prior.record,x))return draft;fail(`DUPLICATE_ID`,x.id)}if(!dateOK(x.date)||!timeOK(x.time)||x.completed!==true||x.type!==`expense`||x.recurring||!parent||parent.type!==`expense`||parent.obligationId)fail(`INVALID_PAYMENT`,x.id);const engine=E.create(draft,{asOf}),o=engine.obligation(parent.id);if(!o||o.estimated||E.cents(x.amount)<=0||E.cents(x.amount)>o.available)fail(`PAYMENT_LIMIT`,x.id);if(`${x.date}T${x.time}`>asOf)fail(`FUTURE_PAYMENT`,x.id);if(parent.obligationTotal===undefined){parent.obligationTotal=parent.amount;parent.obligationCreatedAt||=x.createdAt||createdAt}add(`items`,x);receipt(`create`,x,null,command.auditId);draft.settings||={};draft.settings.lastAccount=x.account}
    else if(kind===`link`){const prior=find(command.id);if(!prior||prior.kind!==`items`)fail(`NOT_FOUND`,command.id);const payment=prior.record,engine=E.create(draft,{asOf}),match=engine.matchPayment(payment);if(match.action!==`link`||match.ids[0]!==command.parentId)fail(`AMBIGUOUS_OR_INVALID_LINK`,command.id);const o=engine.obligation(command.parentId),before=copy(payment);payment.obligationId=command.parentId;payment.paymentMethod=E.cents(payment.amount)===o.remaining?`remaining`:`partial`;receipt(`edit`,payment,before,command.auditId)}
