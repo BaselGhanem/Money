@@ -12,7 +12,7 @@ function init(){
  // Transactions use their own two-column journal layout.
  dock(`#reportsPage .panel`,[`#reportTabs`,`.mobileFilterToggle`,`.toolbar`,`#reportsChips`,`#reportSummary`]);
  // Obligations use a dedicated list and detail workspace.
- dock(`#pendingPage .panel`,[`.mobileFilterToggle`,`.toolbar`]);
+ // Pending movements use a dedicated list and detail workspace.
  dock(`#categoryDashboardBody`,[`#categoryMetrics`]);
  dock(`.categoryLedger`,[`.categoryLedgerTools`,`#categoryAdvancedFilters`,`#categoriesChips`]);
  dock(`.recurrenceSection`,[`#recurrenceSearch`]);
