@@ -83,5 +83,5 @@ window.SalaryJourneyCore=(function journeyCore(){
     const prev=periods[periods.findIndex(x=>x.id===period.id)-1];
     return {period,periods,prev,label,month,closed,asOf,cutoff,expected,days,openingTotal,anchorValue,salaryTotal,supplement,extraTotal,expenseTotal,adjustTotal,actual,formula,difference:actual-formula,projected,safe:Math.max(0,projected),daily:days>0?Math.floor(Math.max(0,projected)/days):null,obTotal,obPaid,totalRemaining,obligations,outstanding,paid,extra,adjust,internal,salaryRows,accountRows,categories,steps,unknownDates,unknownTimes,missingAccounts,unknownObligations,unknownInvoices,currency:st.settings?.currency||`د.أ`};
   }
-  return {build,options,cents,stamp,cmp};
+  return {build,options,cents,stamp,cmp,nextDate};
 })();

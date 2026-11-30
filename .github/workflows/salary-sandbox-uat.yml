@@ -1,7 +1,7 @@
 name: Salary Sandbox browser UAT
 on:
   push:
-    branches: [main, sandbox-uat-20261130]
+    branches: [main, sandbox-uat-20261130, uat-future-fix-20261130]
     paths: ['salary-sandbox/**', '.github/workflows/salary-sandbox-uat.yml']
   workflow_dispatch:
 jobs:

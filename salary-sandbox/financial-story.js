@@ -11,6 +11,7 @@
   const localStamp=(d=new Date())=>{const pad=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
   const movementTime=item=>{if(/^([01]\d|2[0-3]):[0-5]\d$/.test(item?.time||""))return item.time;const d=new Date(item?.createdAt||"");return Number.isFinite(+d)?localStamp(d).slice(11):"00:00"};
   const movementStamp=item=>item?.date?item.date+"T"+movementTime(item):"";
+  const isFutureMovement=(item,now=localStamp())=>Boolean(item?.date&&movementStamp(item)>now);
   const compareMovements=(a,b)=>movementStamp(a).localeCompare(movementStamp(b))||String(a.createdAt||"").localeCompare(String(b.createdAt||""))||String(a.id||"").localeCompare(String(b.id||""));
   const asStamp=(value,time="23:59")=>typeof value==="object"?movementStamp(value):String(value||"").includes("T")?String(value):value?value+"T"+time:"";
   function allBalances(st,cutoff,omitId=``,before=false){
@@ -95,8 +96,8 @@
   function salaryOccurrenceMonth(st,item,knownCycles=null){
     const cs=knownCycles||cycles(st),target=salaryTargetMonth(st,item,cs);
     if(!target||item.salaryMonth)return target;
-    const payments=entries(st).map(x=>x.item).filter(p=>p.obligationId===item.id&&p.completed===true&&/^\d{4}-\d{2}-\d{2}$/.test(p.date||``));
-    const settled=item.completed===true||(item.obligationTotal!==undefined&&cents(item.obligationTotal)<=payments.reduce((sum,p)=>sum+cents(p.amount),0));
+    const payments=entries(st).map(x=>x.item).filter(p=>p.obligationId===item.id&&p.completed===true&&!isFutureMovement(p)&&/^\d{4}-\d{2}-\d{2}$/.test(p.date||``));
+    const settled=item.obligationTotal!==undefined?cents(item.obligationTotal)<=payments.reduce((sum,p)=>sum+cents(p.amount),0):item.completed===true;
     if(!settled)return target;
     const stamp=x=>`${x.date}T${/^\d{2}:\d{2}$/.test(x.time||``)?x.time:`00:00`}`;
     const last=payments.sort((a,b)=>stamp(a).localeCompare(stamp(b))).at(-1);
@@ -106,12 +107,12 @@
     return paidMonth&&paidMonth<target?paidMonth:target;
   }
   function status(st,item,today){
-    if(item.completed===true)return `done`;
+    if(item.obligationId&&item.completed===true&&isFutureMovement(item))return `upcoming`;
     if(item.type===`expense`&&!item.obligationId&&item.obligationTotal!==undefined){
       const total=cents(item.obligationTotal);
-      const paid=entries(st).filter(({item:payment})=>payment.obligationId===item.id&&payment.completed===true).reduce((sum,{item:payment})=>sum+cents(payment.amount),0);
+      const paid=entries(st).filter(({item:payment})=>payment.obligationId===item.id&&payment.completed===true&&!isFutureMovement(payment)).reduce((sum,{item:payment})=>sum+cents(payment.amount),0);
       if(total-paid<=0)return `done`;
-    }
+    }else if(item.completed===true)return `done`;
     const rule=ruleFor(st,item),target=salaryTargetMonth(st,item);
     if(target){const salary=cycles(st).find(cycle=>cycle.startDate.slice(0,7)>=target&&cycle.startDate<=today);if(!salary)return `waitingSalary`;if(rule?.valueMode===`variable`&&item.invoiceConfirmed!==true)return `needsAmount`;const dueDate=item.date>salary.startDate?item.date:salary.startDate;return dueDate<today?`overdue`:`due`}
     if(item.date>today)return `upcoming`;
@@ -290,5 +291,5 @@ function validation(stored,proposed){
  }
  return true;
 }
-  window.FinancialStory={ANCHOR,entries,anchor,validateLockedChanges:validation,cycles,active,cycleAt,isLocked,confirmSalary,salaryLinked,salaryTargetMonth,salaryOccurrenceMonth,status,statusNames,canPay,lastConfirmed,configure,confirmInvoice,carry,story,render,renderPolicy,amount};
+  window.FinancialStory={ANCHOR,entries,anchor,isFutureMovement,validateLockedChanges:validation,cycles,active,cycleAt,isLocked,confirmSalary,salaryLinked,salaryTargetMonth,salaryOccurrenceMonth,status,statusNames,canPay,lastConfirmed,configure,confirmInvoice,carry,story,render,renderPolicy,amount};
 })();
