@@ -2,7 +2,10 @@ name: Salary financial regression review
 on:
   push:
     branches:
-      - audit-phase1-recurrence-20261031
+      - main
+      - audit-financial-safety-20261130
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 jobs:
   finance-tests:
@@ -20,7 +23,7 @@ jobs:
           node --check salary/sync-core.js
       - name: Run existing planner regression tests
         run: node --test salary/tests/planner-core.test.cjs
-      - name: Run recurring dates regression tests
-        run: node --test salary/tests/recurrence-date-regression.test.cjs
+      - name: Run recurring dates and financial history regression tests
+        run: node --test salary/tests/recurrence-date-regression.test.cjs salary/tests/financial-story-runtime.test.cjs salary/tests/salary-journey.test.cjs salary/tests/audit-finance-regression.test.cjs
       - name: Run payment and synchronization tests
         run: node --test tests/payment-sync.test.cjs tests/phase2-financial-guards.test.cjs

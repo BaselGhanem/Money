@@ -10,6 +10,11 @@ function reconcile(base,local,remote,path=`state`){
  if(equal(local,remote))return copy(local);
  if(equal(local,base))return copy(remote);
  if(equal(remote,base))return copy(local);
+ // Independently generated identical occurrences share a stable ID. Only the creation timestamp may differ.
+ if(base===undefined&&object(local)&&object(remote)&&local.generatedRecurring===true&&remote.generatedRecurring===true&&local.id===remote.id&&local.recurrenceId===remote.recurrenceId&&local.recurrenceMonth===remote.recurrenceMonth){
+  const {createdAt:lt,...left}=local,{createdAt:rt,...right}=remote;
+  if(equal(left,right)){const dates=[lt,rt].filter(v=>typeof v===`string`).sort();return {...copy(left),...(dates.length?{createdAt:dates[0]}:{})}}
+ }
  if(object(local)&&object(remote)&&(base===undefined||object(base))){const result={};for(const key of new Set([...Object.keys(base||{}),...Object.keys(local),...Object.keys(remote)])){const value=reconcile(base?.[key],local[key],remote[key],`${path}.${key}`);if(value!==undefined)Object.defineProperty(result,key,{value,enumerable:true,writable:true,configurable:true})}return result}
  if(Array.isArray(local)&&Array.isArray(remote)&&(base===undefined||Array.isArray(base))){const key=keyed([base||[],local,remote]);if(key){const toMap=list=>Object.fromEntries(list.map(item=>[item[key],item]));return Object.values(reconcile(toMap(base||[]),toMap(local),toMap(remote),path))}}
  throw new SyncConflict(path);
