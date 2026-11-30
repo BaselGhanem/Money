@@ -108,6 +108,8 @@
   }
   function status(st,item,today){
     if(item.obligationId&&item.completed===true&&isFutureMovement(item))return `upcoming`;
+    // Preserve the legacy completed flag unless a recorded future payment makes it premature.
+    if(item.completed===true&&!entries(st).some(({item:p})=>p.obligationId===item.id&&p.completed===true&&isFutureMovement(p)))return `done`;
     if(item.type===`expense`&&!item.obligationId&&item.obligationTotal!==undefined){
       const total=cents(item.obligationTotal);
       const paid=entries(st).filter(({item:payment})=>payment.obligationId===item.id&&payment.completed===true&&!isFutureMovement(payment)).reduce((sum,{item:payment})=>sum+cents(payment.amount),0);
