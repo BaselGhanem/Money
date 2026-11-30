@@ -219,13 +219,13 @@
     const data=story(st,chosen||window.FinancialStory.selectedCycle);
     if(!data){el.innerHTML=`<div class="fs-empty"><h3>قصتك المالية تبدأ من الراتب</h3><p>عند تأكيد حركة إيداع الراتب من شركتي إلى بنكي ستظهر دورة الراتب هنا، ويمكن مراجعة الحركات السابقة من التقارير العادية</p></div>`;return;}
     const {cycle}=data,fmt=value=>`${Number(value||0).toLocaleString(`en-US`,{minimumFractionDigits:2,maximumFractionDigits:2})} د.أ`,diff=data.opening+data.income-data.expense+data.adjustments-data.closing;
-    const badge=cycle.closed?`مغلقة · بانتظار المطابقة`:`مفتوحة`;
+    const badge=cycle.closed?`مغلقة`:`مفتوحة`;
     const confidence=cycle.quality===`recorded`?`محسوب من سجل الحركات · اللقطة الأصلية محفوظة`:`معاد بناؤها من سجل الحركات`;
     const segments=[{key:`open`,tag:`01 / THE BEGINNING`,name:`قبل نزول الراتب`,value:data.opening,desc:confidence},
       {key:`income`,tag:`02 / THE ARRIVALS`,name:`كل ما دخل`,value:data.income,desc:`الراتب والدخل الاضافي المقبوض`},
       {key:`expense`,tag:`03 / THE SPENDING`,name:`كل ما خرج`,value:data.expense,desc:`مصاريف منفذة فقط`},
       {key:`end`,tag:`04 / THE OUTCOME`,name:`الرصيد في نهاية الدورة`,value:data.closing,desc:cycle.closed?`عند بداية الدورة التالية`:`الرصيد المحسوب حاليا`}];
-    const visibleAccounts=Object.keys(st.accounts||{}).filter(name=>cents(data.first[name])!==0||cents(data.last[name])!==0||cents(cycle.record?.reconciliation?.opening?.[name]?.actual)!==0||cents(cycle.record?.reconciliation?.closing?.[name]?.actual)!==0);
+    const visibleAccounts=Object.keys(st.accounts||{}).filter(name=>cents(data.first[name])!==0||cents(data.last[name])!==0);
     const accountRows=visibleAccounts.map(name=>`<tr><td>${esc(name)}</td><td>${fmt(data.first[name])}</td><td>${fmt(data.last[name])}</td><td>${fmt((data.last[name]||0)-(data.first[name]||0))}</td></tr>`).join(``)||`<tr><td colspan="4" class="fs-muted">لا توجد حسابات بأرصدة غير صفرية ضمن هذه الدورة</td></tr>`;
     const categoryRows=data.categories.map(cat=>`<details class="fs-category"><summary><span>${esc(cat.name)}</span><strong>${fmt(cat.value)}</strong></summary>${data.spenders.filter(x=>(x.item.category||`غير مصنف`)===cat.name).map(x=>`<div class="fs-line"><span>${esc(x.item.name)}<small>${esc(x.item.date)} · ${esc(x.item.account)}</small></span><b>${fmt(x.item.amount)}</b></div>`).join(``)}</details>`).join(``);
     const incomeRows=data.incomers.map(x=>`<div class="fs-line"><span>${esc(x.item.name)}<small>${esc(x.item.date)} · ${esc(x.item.account)}</small></span><b>${fmt(x.item.amount)}</b></div>`).join(``);
@@ -237,11 +237,6 @@
       <div class="fs-panel-grid"><section class="fs-panel"><div class="fs-panel-head"><h3>مصادر الدخل</h3><span>INCOME</span></div>${incomeRows||`<p class="fs-muted">لا يوجد دخل منفذ ضمن هذه الدورة</p>`}</section>
       <section class="fs-panel"><div class="fs-panel-head"><h3>اين صرفت مصاريك؟</h3><span>SPENDING</span></div>${categoryRows||`<p class="fs-muted">لا توجد مصاريف منفذة ضمن هذه الدورة</p>`}</section></div>
       <section class="fs-panel"><div class="fs-panel-head"><h3>الالتزامات المرحلة</h3><span>${data.carried.length} حركة</span></div>${data.carried.map(c=>{const x=entries(st).find(y=>y.item.id===c.itemId)?.item;return `<div class="fs-line"><span>${esc(x?.name||`التزام سابق`)}<small>مرحلة من ${esc(c.originalDate)}</small></span><b>${fmt(c.remainingAtCarry)}</b></div>`}).join(``)||`<p class="fs-muted">لا توجد التزامات مرحلة مسجلة</p>`}</section>
-      <section class="fs-panel"><div class="fs-panel-head"><h3>مطابقة الارصدة</h3><span>${confidence}</span></div><p class="fs-muted">مطابقة رصيد البداية ورصيد النهاية، دون تغيير ارقام التقرير المقفل</p>
-       <h4>رصيد ما قبل الراتب</h4><div class="fs-reconcile-grid">${visibleAccounts.map(name=>`<label><span>${esc(name)} · المحسوب ${fmt(data.first[name])}</span><input type="number" step="0.01" inputmode="decimal" data-fs-opening="${esc(name)}" value="${data.cycle.record?.reconciliation?.opening?.[name]?.actual??``}" placeholder="الرصيد الفعلي"></label>`).join(``)}</div>
-       <button type="button" class="btn ghost" data-fs-reconcile="opening">حفظ مطابقة بداية الدورة</button>
-       <h4 style="margin-top:20px">رصيد نهاية الدورة</h4><div class="fs-reconcile-grid">${visibleAccounts.map(name=>`<label><span>${esc(name)} · المحسوب ${fmt(data.last[name])}</span><input type="number" step="0.01" inputmode="decimal" data-fs-closing="${esc(name)}" value="${data.cycle.record?.reconciliation?.closing?.[name]?.actual??``}" placeholder="الرصيد الفعلي"></label>`).join(``)}</div>
-       <button type="button" class="btn primary" data-fs-reconcile="closing">حفظ مطابقة نهاية الدورة</button></section>
       <div class="fs-footer-note">فرق مراجعة حركة الرصيد: ${fmt(diff)} · ${Math.abs(diff)<0.01?`المعادلة متوازنة`:`راجع التسويات او التوقيتات التاريخية`}</div>`;
     el.dataset.cycleId=cycle.id;
   }
