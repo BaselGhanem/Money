@@ -1,0 +1,30 @@
+name: Salary Sandbox browser UAT
+on:
+  push:
+    branches: [main, sandbox-uat-20261130]
+    paths: ['salary-sandbox/**', '.github/workflows/salary-sandbox-uat.yml']
+  workflow_dispatch:
+jobs:
+  browser-uat:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser harness
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run isolated browser scenarios
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/sandbox-http.log 2>&1 &
+          node salary-sandbox/tests/uat.cjs
+      - name: Save results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-uat-results
+          path: uat-artifacts/

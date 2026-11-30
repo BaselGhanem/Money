@@ -1,0 +1,21 @@
+.auth{overflow-y:auto;overscroll-behavior:contain}
+.authFormWrap{min-width:0}
+.authCard form .btn{margin-top:0}
+.authCard .rememberDevice{margin:0}
+.authFormWrap>.authCard{max-width:440px;width:100%}
+.authCard form{display:grid;gap:14px;min-width:0}
+.authCard form.hidden,.usernameAccountPanel form.hidden{display:none!important}
+.authCard form>.input,.usernameAccountPanel .input{display:grid;gap:8px;margin:0}
+.authCard input,.usernameAccountPanel input{min-width:0;width:100%;box-sizing:border-box;font-size:16px}
+.authCard input[type=checkbox]{width:auto}
+.authCard h2,.authCard p{margin:0}
+.authCard p,.accountLegacy p,.usernameAccountPanel p{line-height:1.85}
+.accountLegacy{border-top:1px solid var(--hairline,#395054);padding-top:16px;margin-top:4px}
+.accountLegacy summary{cursor:pointer;font-size:13px;line-height:1.8;color:var(--muted,#a5b7bd)}
+.accountLegacy p{font-size:13px;margin:12px 0}
+.usernameAccountPanel{margin-top:24px;padding:24px}
+.usernameAccountPanel form{display:grid;gap:16px;max-width:460px}
+.usernameAccountPanel h2{font-size:21px}
+#linkUsernameSuccess{color:var(--accent,#099999);font-weight:700;line-height:1.8}
+.authCard button:disabled,.usernameAccountPanel button:disabled{opacity:.6;cursor:wait}
+@media(max-width:700px){.authFormWrap>.authCard{max-width:none}.usernameAccountPanel{padding:18px}.usernameAccountPanel button{width:100%}.authCard form{gap:16px}}

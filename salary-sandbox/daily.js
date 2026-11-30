@@ -1,0 +1,11 @@
+(()=>{`use strict`;
+const home=document.getElementById(`dashboardPage`),insights=document.createElement(`details`);insights.className=`dailyInsights`;insights.innerHTML=`<summary>التحليلات والالتزامات وإدارة حساباتك</summary><div></div>`;[...home.children].filter(node=>node.id!==`dailyHome`).forEach(node=>insights.lastElementChild.append(node));home.append(insights);
+const form=document.getElementById(`transactionForm`);
+// Only adapt legacy editors; the current editor owns its layout and details.
+if(form&&!form.classList.contains(`te-editor`)&&!form.querySelector(`#transactionDetails`)){
+const grid=form.querySelector(`.formGrid`),details=document.createElement(`details`);details.id=`transactionDetails`;details.className=`dailyDetails full`;details.innerHTML=`<summary>تفاصيل إضافية · التصنيف والتكرار والملاحظات</summary><div class="formGrid"></div>`;for(const id of [`transactionCategory`,`transactionRecurring`,`transactionNotes`]){const node=document.getElementById(id).closest(`label`);details.lastElementChild.append(node)}grid.append(details);
+const amount=document.getElementById(`transactionAmount`).closest(`label`),name=document.getElementById(`transactionName`).closest(`label`),kinds=grid.querySelector(`.transactionKind`);grid.prepend(grid.querySelector(`.movementDateTime`),amount,name,kinds);amount.classList.add(`full`);name.classList.add(`full`);
+document.getElementById(`transactionForm`).addEventListener(`invalid`,event=>{if(details.contains(event.target))details.open=true},true);
+}
+const accounts=document.querySelector(`#nav [data-page="accounts"]`),reports=document.querySelector(`#nav [data-page="reports"]`);accounts?.classList.remove(`secondaryNav`);reports?.classList.add(`secondaryNav`);const homeLink=document.querySelector(`#nav [data-page="dashboard"] span:last-child`);if(homeLink)homeLink.textContent=`اليوم`;
+})();
