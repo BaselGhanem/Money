@@ -7,6 +7,16 @@ on:
 jobs:
   browser-uat:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: financial
+            scenarios: '01,03,05,06,07,11,12'
+          - group: desktop
+            scenarios: '02,04,08,10'
+          - group: mobile
+            scenarios: '09'
     permissions:
       contents: read
     steps:
@@ -19,6 +29,8 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Run isolated browser scenarios
+        env:
+          UAT_ONLY: ${{ matrix.scenarios }}
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/sandbox-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/salary-sandbox/ >/dev/null && break; sleep 1; done
@@ -27,5 +39,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sandbox-uat-results
+          name: sandbox-uat-results-${{ matrix.group }}
           path: uat-artifacts/
