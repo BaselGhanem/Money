@@ -67,4 +67,5 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm install --no-save --no-package-lock firebase@11.10.0 @firebase/rules-unit-testing@4.0.1 firebase-tools@14.12.0
+      - run: cp firestore.rules salary-sandbox/firestore-emulator.rules
       - run: npx firebase emulators:exec --only firestore --project demo-money-ufe --config salary-sandbox/firebase-emulator.json "node --test salary-sandbox/tests/firebase-emulator.test.cjs"
