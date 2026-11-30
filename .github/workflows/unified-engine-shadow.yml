@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test salary-sandbox/tests/unified-engine.test.cjs
+      - run: node --test salary-sandbox/tests/unified-engine.test.cjs salary-sandbox/tests/unified-transaction.test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
