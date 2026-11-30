@@ -11,7 +11,7 @@ function dock(scope,selectors){
 function init(){
  // Transactions use their own two-column journal layout.
  dock(`#reportsPage .panel`,[`#reportTabs`,`.mobileFilterToggle`,`.toolbar`,`#reportsChips`,`#reportSummary`]);
- dock(`#obligationsPage`,[`#obligationMetrics`,`.mobileFilterToggle`,`.toolbar`]);
+ // Obligations use a dedicated list and detail workspace.
  dock(`#pendingPage .panel`,[`.mobileFilterToggle`,`.toolbar`]);
  dock(`#categoryDashboardBody`,[`#categoryMetrics`]);
  dock(`.categoryLedger`,[`.categoryLedgerTools`,`#categoryAdvancedFilters`,`#categoriesChips`]);
