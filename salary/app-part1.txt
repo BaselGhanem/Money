@@ -22,6 +22,7 @@ function ensure(m,accept=null){
  normalizeRecurrences();st.months[m]||={items:[],transfers:[]};
  if(m<localToday().slice(0,7))return;
  for(const rule of st.recurrences){
+  if(!Array.isArray(rule.versions)||!rule.versions.length)continue;
   if(m<rule.startMonth||!recurrenceActiveAt(rule,recurrenceDate(rule,m))||rule.skippedMonths?.includes(m))continue;
   const exists=Object.values(st.months).some(data=>data.items.some(x=>x.recurrenceId===rule.id&&x.recurrenceMonth===m));
   if(exists)continue;
@@ -37,6 +38,7 @@ function ensureSalaryCommitments(){
  const month=salary.startDate.slice(0,7),[y,m]=month.split(`-`).map(Number),next=new Date(y,m,1),nextMonth=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,`0`)}`;
  const rows=rule=>fs.entries(st).map(x=>x.item).filter(x=>x.recurrenceId===rule.id&&!x.obligationId);
  for(const rule of st.recurrences){
+  if(!Array.isArray(rule.versions)||!rule.versions.length)continue;
   const template={...rule.template,recurrenceId:rule.id};
   if(!fs.salaryLinked(st,template)||rule.startMonth>nextMonth)continue;
   const current=rows(rule);
@@ -74,7 +76,7 @@ function missingRecurrenceMonths(rule,today=localToday()){
  }
  return missing;
 }
-function renderRecurrences(){normalizeRecurrences();const q=$(`recurrenceSearch`).value.trim().toLowerCase();$(`recurrenceList`).innerHTML=st.recurrences.filter(r=>!q||`${r.template.name} ${r.template.account} ${r.template.category}`.toLowerCase().includes(q)).map(r=>{const nextMonth=new Date(new Date().getFullYear(),new Date().getMonth()+1,1),month=`${nextMonth.getFullYear()}-${String(nextMonth.getMonth()+1).padStart(2,`0`)}`,day=r.versions.slice().sort((a,b)=>a.from.localeCompare(b.from)).at(-1).day;const enabled=recurrenceActiveAt(r,recurrenceDate(r,month)),displayAmount=r.valueMode===`variable`?window.FinancialStory.lastConfirmed(st,r.id):recurrenceAmount(r,recurrenceDate(r,month)),missing=missingRecurrenceMonths(r);return `<article class="panel recurrenceCard"><div class="recurrenceRowTitle"><span class="categoryLedgerIcon"><i class="ph ${financialIcon(r.template.name,r.template.category,r.template.type)}" aria-hidden="true"></i></span><div><h3>${e(r.template.name)}</h3><small>${e(accountLabel(r.template.account))} · ${e(r.template.category)}</small></div></div><div class="recurrenceRowDay"><strong>${day}</strong><small>موعد الدفع</small></div><div class="recurrenceRowAmount"><strong class="moneyValue">${money(displayAmount)}</strong><small>المبلغ</small></div><button type="button" class="recurrenceSwitch" role="switch" aria-checked="${enabled}" aria-label="${enabled?`إيقاف`:`تفعيل`} تكرار ${e(r.template.name)}" data-toggle-recurrence="${e(r.id)}"><span class="visuallyHidden">${enabled?`إيقاف التكرار`:`تفعيل التكرار`}</span><span aria-hidden="true"></span></button><details class="recurrenceRowDetails"><summary>تعديل المبلغ والموعد</summary><form data-recurrence-form="${e(r.id)}" class="recurrenceControls"><label class="input"><span>يوم التكرار الشهري</span><select name="day" aria-label="يوم تكرار ${e(r.template.name)}">${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${day===i+1?`selected`:``}>${i+1}</option>`).join(``)}</select></label><label class="input"><span>مبلغ التكرار</span><input name="amount" type="number" min="0.01" step="0.01" required value="${displayAmount}" ${r.valueMode===`variable`?`readonly`:``} aria-label="مبلغ تكرار ${e(r.template.name)}"></label><button type="submit" class="btn primary">حفظ التعديلات</button></form><small>${r.valueMode===`variable`?`المبلغ تقديري ويتحدث من آخر فاتورة مؤكدة. لتغيير قيمة هذا الشهر افتح الالتزام وأكد الفاتورة`:``}</small><small>التعديل يسري من الغد على الحركات القادمة غير المنفذة فقط، ويحافظ على الحركات السابقة والالتزامات ذات الدفعات.</small><small>موعد الشهر القادم: ${e(recurrenceDate(r,month))} · الأيام غير الموجودة تستخدم آخر يوم بالشهر.</small></details>${missing.length?`<details class="recurrenceRowDetails"><summary>تكرارات سابقة تحتاج مراجعة (${missing.length})</summary><small>الأشهر دون حركة مرتبطة: ${missing.slice(-12).map(m=>e(ml(m))).join(`، `)}. لا تنشأ قيود بأثر رجعي تلقائيا؛ راجع سجل الدفعات قبل تسجيل أي التزام مفقود.</small></details>`:``}<button type="button" class="btn ghost small" data-fs-rule="${e(r.id)}">استحقاق وربط بالراتب</button></article>`}).join(``)||empty(`لا توجد تكرارات مطابقة. فعّل «يتكرر شهريا» عند إضافة حركة.`)}
+function renderRecurrences(){normalizeRecurrences();const q=$(`recurrenceSearch`).value.trim().toLowerCase();$(`recurrenceList`).innerHTML=st.recurrences.filter(r=>!q||`${r.template.name} ${r.template.account} ${r.template.category}`.toLowerCase().includes(q)).map(r=>{if(!Array.isArray(r.versions)||!r.versions.length)return `<article class="panel"><h3>${e(r.template?.name||`تكرار`)}</h3><small>موعد التكرار غير مكتمل؛ تم ايقاف توليده لحماية السجل المالي.</small></article>`;const nextMonth=new Date(new Date().getFullYear(),new Date().getMonth()+1,1),month=`${nextMonth.getFullYear()}-${String(nextMonth.getMonth()+1).padStart(2,`0`)}`,day=r.versions.slice().sort((a,b)=>a.from.localeCompare(b.from)).at(-1).day;const enabled=recurrenceActiveAt(r,recurrenceDate(r,month)),displayAmount=r.valueMode===`variable`?window.FinancialStory.lastConfirmed(st,r.id):recurrenceAmount(r,recurrenceDate(r,month)),missing=missingRecurrenceMonths(r);return `<article class="panel recurrenceCard"><div class="recurrenceRowTitle"><span class="categoryLedgerIcon"><i class="ph ${financialIcon(r.template.name,r.template.category,r.template.type)}" aria-hidden="true"></i></span><div><h3>${e(r.template.name)}</h3><small>${e(accountLabel(r.template.account))} · ${e(r.template.category)}</small></div></div><div class="recurrenceRowDay"><strong>${day}</strong><small>موعد الدفع</small></div><div class="recurrenceRowAmount"><strong class="moneyValue">${money(displayAmount)}</strong><small>المبلغ</small></div><button type="button" class="recurrenceSwitch" role="switch" aria-checked="${enabled}" aria-label="${enabled?`إيقاف`:`تفعيل`} تكرار ${e(r.template.name)}" data-toggle-recurrence="${e(r.id)}"><span class="visuallyHidden">${enabled?`إيقاف التكرار`:`تفعيل التكرار`}</span><span aria-hidden="true"></span></button><details class="recurrenceRowDetails"><summary>تعديل المبلغ والموعد</summary><form data-recurrence-form="${e(r.id)}" class="recurrenceControls"><label class="input"><span>يوم التكرار الشهري</span><select name="day" aria-label="يوم تكرار ${e(r.template.name)}">${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${day===i+1?`selected`:``}>${i+1}</option>`).join(``)}</select></label><label class="input"><span>مبلغ التكرار</span><input name="amount" type="number" min="0.01" step="0.01" required value="${displayAmount}" ${r.valueMode===`variable`?`readonly`:``} aria-label="مبلغ تكرار ${e(r.template.name)}"></label><button type="submit" class="btn primary">حفظ التعديلات</button></form><small>${r.valueMode===`variable`?`المبلغ تقديري ويتحدث من آخر فاتورة مؤكدة. لتغيير قيمة هذا الشهر افتح الالتزام وأكد الفاتورة`:``}</small><small>التعديل يسري من الغد على الحركات القادمة غير المنفذة فقط، ويحافظ على الحركات السابقة والالتزامات ذات الدفعات.</small><small>موعد الشهر القادم: ${e(recurrenceDate(r,month))} · الأيام غير الموجودة تستخدم آخر يوم بالشهر.</small></details>${missing.length?`<details class="recurrenceRowDetails"><summary>تكرارات سابقة تحتاج مراجعة (${missing.length})</summary><small>الأشهر دون حركة مرتبطة: ${missing.slice(-12).map(m=>e(ml(m))).join(`، `)}. لا تنشأ قيود بأثر رجعي تلقائيا؛ راجع سجل الدفعات قبل تسجيل أي التزام مفقود.</small></details>`:``}<button type="button" class="btn ghost small" data-fs-rule="${e(r.id)}">استحقاق وربط بالراتب</button></article>`}).join(``)||empty(`لا توجد تكرارات مطابقة. فعّل «يتكرر شهريا» عند إضافة حركة.`)}
 
 function obligationEntries(){return Object.entries(st.months).flatMap(([month,data])=>data.items.map(item=>({month,item})))}
 function findObligation(i){return obligationEntries().find(x=>x.item.id===i)}
@@ -102,7 +104,9 @@ function matchingOpenObligations(payment){
 function autoLinkExpense(payment,before=null){
  const matches=matchingOpenObligations(payment);
  if(matches.length!==1)return null;
- const parent=matches[0].item;
+ return linkExpenseToParent(payment,matches[0].item,before);
+}
+function linkExpenseToParent(payment,parent,before=null){
  if(!canLinkExpense(payment,parent))return null;
  const prior=before||{...payment};
  payment.obligationId=parent.id;
@@ -115,9 +119,13 @@ function openExistingPaymentLink(mode,recordId,recordMonth){
  let payment=source.item;
  if(mode===`parent`){
   const parent=source.item;
-  const matches=entries.filter(({item})=>normalizedPaymentName(item.name)===normalizedPaymentName(parent.name)&&canLinkExpense(item,parent)&&matchingOpenObligations(item).length===1);
+  const matches=entries.filter(({item})=>normalizedPaymentName(item.name)===normalizedPaymentName(parent.name)&&canLinkExpense(item,parent));
   if(matches.length!==1)return toast(matches.length?`يوجد أكثر من مصروف مطابق؛ افتح المصروف المطلوب من الحركات`:`لا يوجد مصروف مطابق قابل للربط تلقائيا`);
   payment=matches[0].item;
+  const automatic=matchingOpenObligations(payment).some(v=>v.item.id===parent.id);
+  if(!automatic&&!confirm(`هذه الدفعة تخص فترة مختلفة عن الالتزام المختار. تأكيد ربط ${money(payment.amount)} بالتزام ${parent.name} دون خصم جديد؟`))return;
+  if(!linkExpenseToParent(payment,parent))return toast(`تعذر الربط`);
+  syncObligations();save(`تم ربط المصروف بالتزام ${parent.name} دون خصم إضافي`);return;
  }
  const candidates=matchingOpenObligations(payment);
  if(candidates.length>1)return toast(`يوجد أكثر من التزام بنفس الاسم؛ لم يتم الربط لتجنب الخطأ`);
