@@ -113,7 +113,7 @@ function linkExpenseToParent(payment,parent,before=null){
  const prior=before||{...payment};
  payment.obligationId=parent.id;
  payment.paymentMethod=roundMoney(n(payment.amount))===obligationSummary(parent).remaining?`remaining`:`partial`;
- recordPaymentAudit(`edit`,payment,prior);
+ if(window.UnifiedSandboxBridge?.enabled()){const persisted=JSON.parse(localStorage.getItem(S)||`null`),original=Object.values(persisted?.months||{}).flatMap(m=>m.items||[]).find(x=>x.id===payment.id);recordPaymentAudit(original?`edit`:`create`,payment,original||null)}else recordPaymentAudit(`edit`,payment,prior);
  return parent;
 }
 function openExistingPaymentLink(mode,recordId,recordMonth){
