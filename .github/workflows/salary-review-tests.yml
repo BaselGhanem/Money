@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - audit-financial-safety-20261130
+      - uat-future-fix-20261130
   pull_request:
     branches: [main]
   workflow_dispatch:
