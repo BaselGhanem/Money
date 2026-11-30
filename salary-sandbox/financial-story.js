@@ -216,7 +216,7 @@
   function render(st,chosen){
     const el=document.getElementById(`financialStoryContent`);if(!el)return;
     if(chosen)window.FinancialStory.selectedCycle=chosen;
-    const data=story(st,chosen||window.FinancialStory.selectedCycle);
+    const data=window.UnifiedSandboxBridge?.story(st,chosen||window.FinancialStory.selectedCycle,cycles(st))||story(st,chosen||window.FinancialStory.selectedCycle);
     if(!data){el.innerHTML=`<div class="fs-empty"><h3>قصتك المالية تبدأ من الراتب</h3><p>عند تأكيد حركة إيداع الراتب من شركتي إلى بنكي ستظهر دورة الراتب هنا، ويمكن مراجعة الحركات السابقة من التقارير العادية</p></div>`;return;}
     const {cycle}=data,fmt=value=>`${Number(value||0).toLocaleString(`en-US`,{minimumFractionDigits:2,maximumFractionDigits:2})} د.أ`,diff=data.opening+data.income-data.expense+data.adjustments-data.closing;
     const badge=cycle.closed?`مغلقة · بانتظار المطابقة`:`مفتوحة`;

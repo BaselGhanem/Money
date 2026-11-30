@@ -23,12 +23,14 @@ window.SalaryJourneyCore=(function journeyCore(){
     return {items,transfers};
   }
   function options(st,fs,now){
+    const unified=window.UnifiedSandboxBridge?.periods(st);if(unified)return unified;
     const {items}=raw(st),groups=new Map();
     const anchors=items.filter(x=>x.completed===true&&!x.salaryInstallmentOf&&fs.anchor(x)&&valid(x.date)&&stamp(x)<=now).sort(cmp);
     for(const x of anchors){const key=x.recurrenceMonth||x.date.slice(0,7);if(!groups.has(key))groups.set(key,x)}
     return [...groups.values()].sort(cmp).map((a,i,arr)=>({id:a.id,anchor:a,next:arr[i+1]||null,month:a.date.slice(0,7),label:`راتب ${Number(a.date.slice(5,7))} / ${a.date.slice(0,4)}`}));
   }
   function build(st,fs,now,id){
+    if(window.UnifiedSandboxBridge?.enabled())return window.UnifiedSandboxBridge.journey(st,now,id);
     const periods=options(st,fs,now),period=periods.find(p=>p.id===id)||periods.at(-1);if(!period)return null;
     const {anchor,next,month,label}=period,{items,transfers}=raw(st),closed=!!next,cutoff=closed?stamp(next):now,today=now.slice(0,10),asOf=closed?next.date:today,expected=closed?next.date:nextDate(st,anchor);
     const beforeEnd=x=>valid(x.date)&&(closed?cmp(x,next)<0:stamp(x)<=now);

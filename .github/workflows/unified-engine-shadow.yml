@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ['01,03,05,06,07,11,12,13','02,04,08,10','09']
+        group: ['01,03,05,06,07,11,12,13','02,04,08,10,14','09']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
