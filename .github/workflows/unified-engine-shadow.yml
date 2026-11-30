@@ -19,3 +19,36 @@ jobs:
         with:
           name: unified-shadow-report
           path: unified-shadow-artifacts/
+
+  browser-uat:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ['01,03,05,06,07,11,12,13','02,04,08,10','09']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --with-deps chromium
+      - name: UAT on unified read surfaces
+        env:
+          UAT_ONLY: ${{ matrix.group }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ufe-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/salary-sandbox/ >/dev/null && break; sleep 1; done
+          node salary-sandbox/tests/uat.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unified-uat-${{ strategy.job-index }}
+          path: uat-artifacts/
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test salary/tests/planner-core.test.cjs salary/tests/recurrence-date-regression.test.cjs salary/tests/financial-story-runtime.test.cjs salary/tests/salary-journey.test.cjs salary/tests/audit-finance-regression.test.cjs tests/payment-sync.test.cjs tests/phase2-financial-guards.test.cjs salary/tests/account-access.test.cjs salary/tests/planner-excel.test.cjs
