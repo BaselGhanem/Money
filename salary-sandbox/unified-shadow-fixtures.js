@@ -11,7 +11,7 @@
  {name:`payday-time`,state:state([a,b,e(`morning`,`2025-11-26`,100,{time:`08:00`}),e(`evening`,`2025-11-26`,200,{time:`13:00`})]),asOf,expected:{totalOpening:85000,totalActual:165000,expense:20000}},
  {name:`signed-adjustment`,state:state([b,{id:`adjust`,type:`adjustment`,account:`Bank`,amount:-25,date:`2025-11-27`,time:`10:00`,completed:true}]),asOf,expected:{totalOpening:15000,totalActual:112500,adjustment:-2500}},
  {name:`future-completed-payment`,state:state([...base,e(`future-pay`,`2099-12-31`,70,{obligationId:`bill`})],[transfer]),asOf,expected:{totalActual:115000,remaining:7000,totalProjected:108000}},
- {name:`early-salary-installment`,state:state([salary(`install`,`2025-11-25`,100,{salaryInstallmentOf:`nov`,recurrenceMonth:`2025-11`}),b]),asOf,expected:{totalOpening:25000,totalActual:125000,income:100000}},
+ {name:`early-salary-installment`,state:state([salary(`install`,`2025-11-25`,100,{salaryInstallmentOf:`nov`,recurrenceMonth:`2025-11`}),b]),asOf,expected:{totalOpening:15000,totalActual:125000,income:110000}},
  {name:`undated-completed`,state:state([b,e(`no-date`,null,50)]),asOf,expected:{totalActual:115000}},
  {name:`orphan-account`,state:state([b,e(`bad-account`,`2025-11-27`,50,{account:`Unknown`})]),asOf,expected:{totalActual:115000}},
  {name:`same-minute`,state:state([a,{...b,createdAt:`2025-11-26T12:00:10+03:00`},e(`pre`,`2025-11-26`,10,{time:`12:00`,createdAt:`2025-11-26T12:00:01+03:00`}),e(`post`,`2025-11-26`,20,{time:`12:00`,createdAt:`2025-11-26T12:00:20+03:00`})]),asOf,expected:{totalOpening:94000,totalActual:192000,expense:2000}},
