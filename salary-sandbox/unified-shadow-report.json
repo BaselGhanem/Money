@@ -1,0 +1,2548 @@
+[
+  {
+    "name": "baseline",
+    "checks": [
+      {
+        "metric": "totalOpening",
+        "expected": 30000,
+        "actual": 30000,
+        "pass": true
+      },
+      {
+        "metric": "totalActual",
+        "expected": 115000,
+        "actual": 115000,
+        "pass": true
+      },
+      {
+        "metric": "income",
+        "expected": 100000,
+        "actual": 100000,
+        "pass": true
+      },
+      {
+        "metric": "expense",
+        "expected": 15000,
+        "actual": 15000,
+        "pass": true
+      },
+      {
+        "metric": "remaining",
+        "expected": 7000,
+        "actual": 7000,
+        "pass": true
+      },
+      {
+        "metric": "totalProjected",
+        "expected": 108000,
+        "actual": 108000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 30000,
+        "actual": 30000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 30000,
+        "actual": 30000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 25000,
+        "actual": 25000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 101000,
+        "actual": 101000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [],
+    "reconciliation": 0
+  },
+  {
+    "name": "partial-cross-account",
+    "checks": [
+      {
+        "metric": "totalActual",
+        "expected": 113000,
+        "actual": 113000,
+        "pass": true
+      },
+      {
+        "metric": "remaining",
+        "expected": 5000,
+        "actual": 5000,
+        "pass": true
+      },
+      {
+        "metric": "totalProjected",
+        "expected": 108000,
+        "actual": 108000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 30000,
+        "actual": 30000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 30000,
+        "actual": 30000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 113000,
+        "actual": 113000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 113000,
+        "actual": 113000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 17000,
+        "actual": 17000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 17000,
+        "actual": 17000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 25000,
+        "actual": 25000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 103000,
+        "actual": 103000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [],
+    "reconciliation": 0
+  },
+  {
+    "name": "closed-cycle",
+    "checks": [
+      {
+        "metric": "totalOpening",
+        "expected": 30000,
+        "actual": 30000,
+        "pass": true
+      },
+      {
+        "metric": "totalActual",
+        "expected": 115000,
+        "actual": 115000,
+        "pass": true
+      },
+      {
+        "metric": "remaining",
+        "expected": 7000,
+        "actual": 7000,
+        "pass": true
+      },
+      {
+        "metric": "totalProjected",
+        "expected": 108000,
+        "actual": 108000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 30000,
+        "actual": 30000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 30000,
+        "actual": 30000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 25000,
+        "actual": 25000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 101000,
+        "actual": 101000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [],
+    "reconciliation": 0
+  },
+  {
+    "name": "payday-time",
+    "checks": [
+      {
+        "metric": "totalOpening",
+        "expected": 85000,
+        "actual": 85000,
+        "pass": true
+      },
+      {
+        "metric": "totalActual",
+        "expected": 165000,
+        "actual": 165000,
+        "pass": true
+      },
+      {
+        "metric": "expense",
+        "expected": 20000,
+        "actual": 20000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 85000,
+        "actual": 85000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 85000,
+        "actual": 85000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 165000,
+        "actual": 165000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 165000,
+        "actual": 165000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 20000,
+        "actual": 20000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 20000,
+        "actual": 20000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 165000,
+        "actual": 165000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 80000,
+        "actual": 80000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 160000,
+        "actual": 160000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 160000,
+        "actual": 160000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 165000,
+        "actual": 165000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [],
+    "reconciliation": 0
+  },
+  {
+    "name": "signed-adjustment",
+    "checks": [
+      {
+        "metric": "totalOpening",
+        "expected": 15000,
+        "actual": 15000,
+        "pass": true
+      },
+      {
+        "metric": "totalActual",
+        "expected": 112500,
+        "actual": 112500,
+        "pass": true
+      },
+      {
+        "metric": "adjustment",
+        "expected": -2500,
+        "actual": -2500,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 112500,
+        "actual": 112500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 112500,
+        "actual": 112500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": -2500,
+        "actual": -2500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": -2500,
+        "actual": -2500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 112500,
+        "actual": 112500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 10000,
+        "actual": 10000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 107500,
+        "actual": 107500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 107500,
+        "actual": 107500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 112500,
+        "actual": 112500,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [],
+    "reconciliation": 0
+  },
+  {
+    "name": "future-completed-payment",
+    "checks": [
+      {
+        "metric": "totalActual",
+        "expected": 115000,
+        "actual": 115000,
+        "pass": true
+      },
+      {
+        "metric": "remaining",
+        "expected": 7000,
+        "actual": 7000,
+        "pass": true
+      },
+      {
+        "metric": "totalProjected",
+        "expected": 108000,
+        "actual": 108000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 30000,
+        "actual": 30000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 30000,
+        "actual": 30000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 25000,
+        "actual": 25000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 101000,
+        "actual": 101000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 7000,
+        "actual": 7000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 108000,
+        "actual": 108000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "FUTURE_EXECUTED",
+        "id": "future-pay",
+        "detail": "Not actual at requested cutoff",
+        "severity": "review"
+      }
+    ],
+    "reconciliation": 0
+  },
+  {
+    "name": "early-salary-installment",
+    "checks": [
+      {
+        "metric": "totalOpening",
+        "expected": 25000,
+        "actual": 25000,
+        "pass": true
+      },
+      {
+        "metric": "totalActual",
+        "expected": 125000,
+        "actual": 125000,
+        "pass": true
+      },
+      {
+        "metric": "income",
+        "expected": 100000,
+        "actual": 100000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 25000,
+        "actual": 25000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 15000,
+        "actual": 25000,
+        "delta": 10000,
+        "match": false
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 125000,
+        "actual": 125000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 125000,
+        "actual": 125000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 110000,
+        "actual": 100000,
+        "delta": -10000,
+        "match": false
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 125000,
+        "actual": 125000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 20000,
+        "actual": 20000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 120000,
+        "actual": 120000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 120000,
+        "actual": 120000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 125000,
+        "actual": 125000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [],
+    "reconciliation": 0
+  },
+  {
+    "name": "undated-completed",
+    "checks": [
+      {
+        "metric": "totalActual",
+        "expected": 115000,
+        "actual": 115000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 10000,
+        "actual": 10000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 105000,
+        "actual": 110000,
+        "delta": 5000,
+        "match": false
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 110000,
+        "actual": 110000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "UNKNOWN_DATE",
+        "id": "no-date",
+        "detail": "Excluded from dated actual balances",
+        "severity": "review"
+      }
+    ],
+    "reconciliation": 0
+  },
+  {
+    "name": "orphan-account",
+    "checks": [
+      {
+        "metric": "totalActual",
+        "expected": 115000,
+        "actual": 115000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 110000,
+        "actual": 115000,
+        "delta": 5000,
+        "match": false
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 5000,
+        "actual": 0,
+        "delta": -5000,
+        "match": false
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 5000,
+        "actual": 0,
+        "delta": -5000,
+        "match": false
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 110000,
+        "actual": 115000,
+        "delta": 5000,
+        "match": false
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 10000,
+        "actual": 10000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 110000,
+        "actual": 110000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 110000,
+        "actual": 110000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "MISSING_ACCOUNT",
+        "id": "bad-account",
+        "detail": "Unresolved account",
+        "severity": "critical"
+      }
+    ],
+    "reconciliation": 0
+  },
+  {
+    "name": "same-minute",
+    "checks": [
+      {
+        "metric": "totalOpening",
+        "expected": 94000,
+        "actual": 94000,
+        "pass": true
+      },
+      {
+        "metric": "totalActual",
+        "expected": 192000,
+        "actual": 192000,
+        "pass": true
+      },
+      {
+        "metric": "expense",
+        "expected": 2000,
+        "actual": 2000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 94000,
+        "actual": 94000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 94000,
+        "actual": 94000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 192000,
+        "actual": 192000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 192000,
+        "actual": 192000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 2000,
+        "actual": 2000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 2000,
+        "actual": 2000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 192000,
+        "actual": 192000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 89000,
+        "actual": 89000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 187000,
+        "actual": 187000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 187000,
+        "actual": 187000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 192000,
+        "actual": 192000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [],
+    "reconciliation": 0
+  },
+  {
+    "name": "future-unlinked",
+    "checks": [
+      {
+        "metric": "totalActual",
+        "expected": 115000,
+        "actual": 115000,
+        "pass": true
+      },
+      {
+        "metric": "remaining",
+        "expected": 4500,
+        "actual": 4500,
+        "pass": true
+      },
+      {
+        "metric": "totalProjected",
+        "expected": 110500,
+        "actual": 110500,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 115000,
+        "actual": 115000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 4500,
+        "actual": 4500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 110500,
+        "actual": 110500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 10000,
+        "actual": 10000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 110000,
+        "actual": 110000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 105500,
+        "actual": 105500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 4500,
+        "actual": 4500,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 110500,
+        "actual": 110500,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [],
+    "reconciliation": 0
+  },
+  {
+    "name": "overpayment",
+    "checks": [
+      {
+        "metric": "remaining",
+        "expected": 0,
+        "actual": 0,
+        "pass": true
+      },
+      {
+        "metric": "totalActual",
+        "expected": 104000,
+        "actual": 104000,
+        "pass": true
+      }
+    ],
+    "comparisons": [
+      {
+        "metric": "totalOpening",
+        "legacy": "Journey",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalOpening",
+        "legacy": "Story",
+        "old": 15000,
+        "actual": 15000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Journey",
+        "old": 104000,
+        "actual": 104000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalActual",
+        "legacy": "Story",
+        "old": 104000,
+        "actual": 104000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Journey",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "income",
+        "legacy": "Story",
+        "old": 100000,
+        "actual": 100000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Journey",
+        "old": 11000,
+        "actual": 11000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "expense",
+        "legacy": "Story",
+        "old": 11000,
+        "actual": 11000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "adjustment",
+        "legacy": "Story",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Journey",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "totalProjected",
+        "legacy": "Journey",
+        "old": 104000,
+        "actual": 104000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Bank",
+        "legacy": "Accounts",
+        "old": 10000,
+        "actual": 10000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Bank",
+        "legacy": "Accounts",
+        "old": 99000,
+        "actual": 99000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Bank",
+        "legacy": "Accounts",
+        "old": 99000,
+        "actual": 99000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Wallet",
+        "legacy": "Accounts",
+        "old": 5000,
+        "actual": 5000,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "opening.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "actual.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "projected.Zero",
+        "legacy": "Accounts",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "remaining",
+        "legacy": "Obligations",
+        "old": 0,
+        "actual": 0,
+        "delta": 0,
+        "match": true
+      },
+      {
+        "metric": "forecastWithIncome",
+        "legacy": "Planner",
+        "old": 104000,
+        "actual": 104000,
+        "delta": 0,
+        "match": true
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "OVERPAYMENT",
+        "id": "bill",
+        "detail": "Recorded payments exceed obligation total",
+        "severity": "critical"
+      }
+    ],
+    "reconciliation": 0
+  }
+]
