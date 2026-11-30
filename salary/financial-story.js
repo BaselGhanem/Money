@@ -203,7 +203,7 @@
     const adjustments=included.filter(x=>![`income`,`expense`].includes(x.item.type));
     const sum=xs=>xs.reduce((v,x)=>v+cents(x.item.amount),0)/100;
     const income=sum(incomers),expense=sum(spenders),adj=sum(adjustments);
-    const first=selected.snapshot||{},last=selected.nextAnchor?(selected.endSnapshot||allBalances(st,selected.nextAnchor,selected.nextAnchor.id,true)):allBalances(st,localStamp());
+    const first=allBalances(st,selected.payments[0],selected.payments[0].id,true),last=selected.nextAnchor?allBalances(st,selected.nextAnchor,selected.nextAnchor.id,true):allBalances(st,localStamp());
     const total=object=>Object.values(object).reduce((v,x)=>v+cents(x),0)/100;
     const byCategory={};
     for(const {item} of spenders){const cat=item.category||`غير مصنف`;byCategory[cat]=(byCategory[cat]||0)+cents(item.amount);}
@@ -217,7 +217,7 @@
     if(!data){el.innerHTML=`<div class="fs-empty"><h3>قصتك المالية تبدأ من الراتب</h3><p>عند تأكيد حركة إيداع الراتب من شركتي إلى بنكي ستظهر دورة الراتب هنا، ويمكن مراجعة الحركات السابقة من التقارير العادية</p></div>`;return;}
     const {cycle}=data,fmt=value=>`${Number(value||0).toLocaleString(`en-US`,{minimumFractionDigits:2,maximumFractionDigits:2})} د.أ`,diff=data.opening+data.income-data.expense+data.adjustments-data.closing;
     const badge=cycle.closed?`مغلقة · بانتظار المطابقة`:`مفتوحة`;
-    const confidence=cycle.quality===`recorded`?`لقطة محفوظة`:`معاد بناؤها · تحتاج تدقيق`;
+    const confidence=cycle.quality===`recorded`?`محسوب من سجل الحركات · اللقطة الأصلية محفوظة`:`معاد بناؤها من سجل الحركات`;
     const segments=[{key:`open`,tag:`01 / THE BEGINNING`,name:`قبل نزول الراتب`,value:data.opening,desc:confidence},
       {key:`income`,tag:`02 / THE ARRIVALS`,name:`كل ما دخل`,value:data.income,desc:`الراتب والدخل الاضافي المقبوض`},
       {key:`expense`,tag:`03 / THE SPENDING`,name:`كل ما خرج`,value:data.expense,desc:`مصاريف منفذة فقط`},
@@ -283,7 +283,7 @@ function validation(stored,proposed){
  }
  for(const [id,item] of previous){
   const next=following.get(id);
-  if((protectedDate(item)||protectedDate(next))&&JSON.stringify(item)!==JSON.stringify(next))return false;
+  if((protectedDate(item)||protectedDate(next))&&!(window.SalarySyncCore?.equal?window.SalarySyncCore.equal(item,next):JSON.stringify(item)===JSON.stringify(next)))return false;
  }
  for(const [id,item] of following){
   if(!previous.has(id)&&protectedDate(item))return false;

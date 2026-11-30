@@ -7,7 +7,7 @@ const nativeSet=Storage.prototype.setItem,nativeRemove=Storage.prototype.removeI
 const parse=raw=>{try{return JSON.parse(raw||`null`)}catch{return null}};
 const read=()=>parse(localStorage.getItem(KEY));
 const OWNER=`money.salary.local-owner.v1`,ACCOUNT_CACHE=`money.salary.account-cache.v1`;
-let accountTransition=null;
+let accountTransition=null,protectUnknownBaseline=false;
 const clientId=crypto.randomUUID?.()||`salary_${Date.now()}_${Math.random()}`;
 let user=null,db=null,auth=null,unsubscribe=null,ready=false,writing=false,again=false,timer=null,base=null,blocked=false,remoteConflict=null,view=core.copy(read()),generation=0,deferred=false,serverEpoch=null;
 let resolveInitialAuth;
@@ -79,18 +79,18 @@ function reference(){return db.collection(`moneyUsers`).doc(user.uid).collection
 function baseKey(){return `${META}.${user.uid}`}
 function epochKey(){return `${META}.epoch.${user.uid}`}
 function observeEpoch(doc){const epoch=doc?.restoreEpoch||`none`,previous=localStorage.getItem(epochKey());serverEpoch=epoch;nativeSet.call(localStorage,epochKey(),epoch);if(previous!==epoch&&epoch!==`none`){checkpoint(`before-restore`,read());return true}return false}
-function setBase(payload){
- const value={uid:user.uid,epoch:serverEpoch||`none`,payload:core.copy(payload)};
- // A baseline is only updated after a server read or a successful transaction.
- nativeSet.call(sessionStorage,baseKey(),JSON.stringify(value));
- // Keep a per-account acknowledged baseline across browser restarts. If storage is full, the session baseline remains valid.
+function setBase(payload){base=core.copy(payload)}
+function persistBase(){
+ if(!user||!base)return;
+ const value={uid:user.uid,epoch:serverEpoch||`none`,payload:core.copy(base)};
+ // Persist only after the matching local state has been installed, so a restart cannot mistake stale local data for deletion.
+ try{nativeSet.call(sessionStorage,baseKey(),JSON.stringify(value))}catch(error){console.warn(`Session salary sync baseline unavailable`,error.name)}
  try{nativeSet.call(localStorage,baseKey(),JSON.stringify(value))}catch(error){console.warn(`Persistent salary sync baseline unavailable`,error.name)}
- base=value.payload;
 }
 function publishToApp(payload){view=core.copy(payload);window.dispatchEvent(new CustomEvent(`salary:cloud-state`,{detail:core.copy(payload)}))}
 function apply(payload){
  const old=read();if(!core.equal(old,payload))checkpoint(`before-cloud-apply`,old);
- nativeSet.call(localStorage,KEY,JSON.stringify(payload));if(formOpen()){deferred=true;return}view=core.copy(payload);publishToApp(payload);
+ nativeSet.call(localStorage,KEY,JSON.stringify(payload));persistBase();if(formOpen()){deferred=true;return}view=core.copy(payload);publishToApp(payload);
 }
 function handleError(error){
  if(error instanceof core.SyncConflict){conflict(error,remoteConflict);return}
@@ -123,7 +123,7 @@ async function flush(){
   setBase(committed);remoteConflict=null;
   if(!core.equal(next,latest)){
    apply(next);
-  }else view=core.copy(latest);
+  }else{view=core.copy(latest);persistBase()}
   if(core.financialEqual(next,committed))setStatus(`online`,`تم التحقق من الحفظ السحابي`);
   else{again=true;setStatus(`syncing`,`محفوظ على الجهاز · تغييرات بانتظار المزامنة`)}
  }catch(error){if(requestGeneration===generation)handleError(error)}
@@ -147,6 +147,7 @@ Storage.prototype.setItem=function(key,value){
   try{result=core.merge(view,next,stored)}catch(error){conflict(error,stored);throw error}
  }
  if(view)core.merge(view,result,result); // Validate links, totals, and payment deletions.
+ if(stored?.months&&window.FinancialStory?.validateLockedChanges&&!window.FinancialStory.validateLockedChanges(stored,result))throw new core.SyncConflict(`closed salary cycle modification`);
  const raw=JSON.stringify(result);
  nativeSet.call(this,key,raw);view=core.copy(result);
  if(!core.equal(result,next))queueMicrotask(()=>{if(formOpen())deferred=true;else publishToApp(read())});
@@ -182,11 +183,12 @@ async function initialize(){
  if(saved?.uid===owner&&saved.payload){base=core.copy(saved.payload);ready=true;await flush();return}
  if(!core.hasMovements(current)||core.financialEqual(current,remote)){
   setBase(remote);ready=true;
-  if(!core.equal(current,remote)&&!formOpen())apply(remote);
+  if(!core.equal(current,remote)&&!formOpen())apply(remote);else if(core.equal(current,remote))persistBase();
   remoteConflict=null;setStatus(`online`,`تم التحقق من بيانات السحابة`);return;
  }
- // A verified account always uses its server snapshot as the canonical state.
- // Preserve an old local-only version for recovery; never merge it back automatically.
+ // Without a reliable baseline, a returning account must not silently lose an unsent local change.
+ if(protectUnknownBaseline){ready=true;conflict(new core.SyncConflict(`missing acknowledged baseline`),remote);return}
+ // On first-time legacy migration only, preserve the original behavior and recovery copy.
  checkpoint(`before-cloud-canonical-adoption`,current);
  setBase(remote);ready=true;blocked=false;remoteConflict=null;
  if(!core.equal(current,remote))apply(remote);
@@ -317,6 +319,7 @@ function emptyAccount(username){
 async function adoptAccount(current,options={}){
  generation++;clearTimeout(timer);if(unsubscribe){unsubscribe();unsubscribe=null}
  const previousUser=user,previousOwner=localStorage.getItem(OWNER);
+ protectUnknownBaseline=Boolean(current&&(previousOwner===current.uid||localStorage.getItem(`${ACCOUNT_CACHE}.${current.uid}`)));
  ready=false;base=null;blocked=false;again=false;deferred=false;remoteConflict=null;serverEpoch=null;
  if(!current){user=null;setStatus(`offline`,`السحابة غير متصلة`);window.dispatchEvent(new Event(`salary:account-ready`));return}
  if((previousOwner&&previousOwner!==current.uid)||(!previousOwner&&options.isolate)){

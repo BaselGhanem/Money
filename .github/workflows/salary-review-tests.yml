@@ -26,4 +26,6 @@ jobs:
       - name: Run recurring dates and financial history regression tests
         run: node --test salary/tests/recurrence-date-regression.test.cjs salary/tests/financial-story-runtime.test.cjs salary/tests/salary-journey.test.cjs salary/tests/audit-finance-regression.test.cjs
       - name: Run payment and synchronization tests
-        run: node --test tests/payment-sync.test.cjs tests/phase2-financial-guards.test.cjs
+        run: node --test tests/payment-sync.test.cjs tests/phase2-financial-guards.test.cjs salary/tests/account-access.test.cjs
+      - name: Run planner Excel round-trip regression
+        run: node --test salary/tests/planner-excel.test.cjs
