@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 jobs:
   browser-uat:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -21,6 +21,7 @@ jobs:
       - name: Run isolated browser scenarios
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/sandbox-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/salary-sandbox/ >/dev/null && break; sleep 1; done
           node salary-sandbox/tests/uat.cjs
       - name: Save results and screenshots
         if: always()
