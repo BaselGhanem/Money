@@ -79,22 +79,38 @@ function canLinkExpense(payment,parent){
  return Boolean(payment&&parent&&payment.id!==parent.id&&payment.type===`expense`&&payment.completed===true&&!payment.obligationId&&payment.obligationTotal===undefined&&!payment.recurring&&!payment.recurrenceId&&parent.type===`expense`&&!parent.obligationId&&parent.obligationTotal!==undefined&&n(payment.amount)>0&&roundMoney(n(payment.amount))<=obligationSummary(parent).remaining&&st.accounts[payment.account]&&validDate(payment.date)&&validDate(parent.date)&&!window.FinancialStory.isLocked(st,payment.date)&&!window.FinancialStory.isLocked(st,parent.date)&&window.FinancialStory.canPay(st,parent));
 }
 function normalizedPaymentName(value){return String(value||``).normalize(`NFKC`).replace(/[\u064B-\u065F\u0670\u0640]/g,``).replace(/[أإآ]/g,`ا`).replace(/\s+/g,` `).trim().toLowerCase()}
-function linkCandidates(payment){return obligationEntries().filter(({item})=>canLinkExpense(payment,item)).sort((a,b)=>Number(normalizedPaymentName(b.item.name)===normalizedPaymentName(payment.name))-Number(normalizedPaymentName(a.item.name)===normalizedPaymentName(payment.name))||String(a.item.date).localeCompare(String(b.item.date)))}
+function matchingOpenObligations(payment){
+ const name=normalizedPaymentName(payment?.name);
+ if(!name)return [];
+ return obligationEntries().filter(({item})=>item.id!==payment.id&&item.type===`expense`&&!item.obligationId&&item.obligationTotal!==undefined&&obligationSummary(item).remaining>=.005&&normalizedPaymentName(item.name)===name);
+}
+function autoLinkExpense(payment,before=null){
+ const matches=matchingOpenObligations(payment);
+ if(matches.length!==1)return null;
+ const parent=matches[0].item;
+ if(!canLinkExpense(payment,parent))return null;
+ const prior=before||{...payment};
+ payment.obligationId=parent.id;
+ payment.paymentMethod=roundMoney(n(payment.amount))===obligationSummary(parent).remaining?`remaining`:`partial`;
+ recordPaymentAudit(`edit`,payment,prior);
+ return parent;
+}
 function openExistingPaymentLink(mode,recordId,recordMonth){
  const entries=obligationEntries(),source=entries.find(v=>v.item.id===recordId&&(!recordMonth||v.month===recordMonth));if(!source)return toast(`الحركة غير موجودة`);
- const parentMode=mode===`parent`,record=source.item,choices=parentMode?entries.filter(v=>canLinkExpense(v.item,record)).sort((a,b)=>Number(normalizedPaymentName(b.item.name)===normalizedPaymentName(record.name))-Number(normalizedPaymentName(a.item.name)===normalizedPaymentName(record.name))||byMovement(a.item,b.item)):linkCandidates(record);
- if(!choices.length)return toast(`لا توجد حركات أو التزامات قابلة للربط دون تجاوز المتبقي أو تعديل دورة مغلقة`);
- let dialog=document.getElementById(`existingPaymentLinkDialog`);
- if(!dialog){dialog=document.createElement(`dialog`);dialog.id=`existingPaymentLinkDialog`;dialog.className=`modalCard`;dialog.style.cssText=`position:fixed;inset:0;margin:auto;width:min(510px,calc(100% - 28px));max-height:85dvh;padding:22px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:auto;direction:rtl`;document.body.append(dialog);const style=document.createElement(`style`);style.textContent=`#existingPaymentLinkDialog::backdrop{background:rgba(0,0,0,.66);backdrop-filter:blur(3px)}#existingPaymentLinkDialog select{width:100%;max-width:100%}#existingPaymentLinkDialog .fieldHelp{line-height:1.8;margin:12px 0}#existingPaymentLinkDialog .linkPreview{padding:12px;border:1px solid var(--line);border-radius:12px;line-height:1.9}#existingPaymentLinkDialog .modalActions{justify-content:flex-end}`;document.head.append(style)}
- const exact=choices.filter(v=>normalizedPaymentName(v.item.name)===normalizedPaymentName(record.name));
- dialog.innerHTML=`<div class="modalHead"><h2>ربط مصروف بالتزام</h2><button class="circleBtn" type="button" data-link-cancel aria-label="إغلاق">×</button></div><form><p class="fieldHelp">${e(record.name)} · ${money(parentMode?obligationSummary(record).remaining:record.amount)} · ${e(accountLabel(record.account))}</p><label class="input"><span>${parentMode?`اختر المصروف المنفذ`:`اختر الالتزام المراد تسديده`}</span><select required data-link-choice><option value="">اختر من القائمة</option>${choices.map((v,i)=>`<option value="${i}" ${exact.length===1&&v===exact[0]?`selected`:``}>${e(v.item.name)} · ${money(parentMode?v.item.amount:obligationSummary(v.item).remaining)} · ${e(accountLabel(v.item.account))} · ${e(v.item.date)}</option>`).join(``)}</select></label><div class="linkPreview fieldHelp" data-link-preview></div><p class="fieldHelp">سيتم احتساب المصروف المسجل كدفعة من الالتزام دون إنشاء حركة جديدة أو تغيير الحساب الذي تم الدفع منه.</p><div class="modalActions"><button type="button" class="btn ghost" data-link-cancel>إلغاء</button><button type="submit" class="btn primary">تأكيد الربط</button></div></form>`;
- const select=dialog.querySelector(`[data-link-choice]`),preview=dialog.querySelector(`[data-link-preview]`),submit=dialog.querySelector(`[type="submit"]`);
- const update=()=>{const choice=select.value===``?null:choices[Number(select.value)];submit.disabled=!choice;if(!choice){preview.textContent=`حدد الحركة أو الالتزام للمراجعة`;return}const payment=parentMode?choice.item:record,parent=parentMode?record:choice.item;preview.innerHTML=`الحساب المدفوع منه: ${e(accountLabel(payment.account))}<br>الدفعة المسجلة: <strong class="moneyValue">${money(payment.amount)}</strong><br>المتبقي بعد الربط: <strong class="moneyValue">${money(roundMoney(obligationSummary(parent).remaining-n(payment.amount)))}</strong>`};
- select.onchange=update;dialog.querySelectorAll(`[data-link-cancel]`).forEach(b=>b.onclick=()=>dialog.close());
- dialog.querySelector(`form`).onsubmit=ev=>{ev.preventDefault();const choice=select.value===``?null:choices[Number(select.value)];if(!choice)return;const current=obligationEntries(),payment=current.find(v=>v.item.id===(parentMode?choice.item.id:record.id)&&v.month===(parentMode?choice.month:source.month))?.item,parent=current.find(v=>v.item.id===(parentMode?record.id:choice.item.id)&&v.month===(parentMode?source.month:choice.month))?.item;if(!canLinkExpense(payment,parent))return toast(`تغيرت الحركة أو الالتزام؛ أعد فتح الربط`);const before={...payment};payment.obligationId=parent.id;payment.paymentMethod=roundMoney(n(payment.amount))===obligationSummary(parent).remaining?`remaining`:`partial`;recordPaymentAudit(`edit`,payment,before);syncObligations();dialog.close();save(`تم ربط المصروف بالالتزام دون خصم إضافي`);};
- update();if(!dialog.open)dialog.showModal();
+ let payment=source.item;
+ if(mode===`parent`){
+  const parent=source.item;
+  const matches=entries.filter(({item})=>normalizedPaymentName(item.name)===normalizedPaymentName(parent.name)&&canLinkExpense(item,parent)&&matchingOpenObligations(item).length===1);
+  if(matches.length!==1)return toast(matches.length?`يوجد أكثر من مصروف مطابق؛ افتح المصروف المطلوب من الحركات`:`لا يوجد مصروف مطابق قابل للربط تلقائيا`);
+  payment=matches[0].item;
+ }
+ const candidates=matchingOpenObligations(payment);
+ if(candidates.length>1)return toast(`يوجد أكثر من التزام بنفس الاسم؛ لم يتم الربط لتجنب الخطأ`);
+ const parent=autoLinkExpense(payment);
+ if(!parent)return toast(`لا يوجد التزام مطابق قابل للربط أو أن الدفعة تتجاوز المتبقي`);
+ syncObligations();
+ save(`تم ربط المصروف تلقائيا بالتزام ${parent.name} دون خصم إضافي`);
 }
-function offerExistingPaymentLink(payment){if(linkCandidates(payment).some(v=>normalizedPaymentName(v.item.name)===normalizedPaymentName(payment.name)))openExistingPaymentLink(`payment`,payment.id,payment.date.slice(0,7))}
 document.addEventListener(`click`,event=>{const button=event.target.closest(`[data-link-existing-payment],[data-link-existing-parent]`);if(!button)return;const month=button.closest(`[data-movement-month]`)?.dataset.movementMonth;openExistingPaymentLink(button.hasAttribute(`data-link-existing-parent`)?`parent`:`payment`,button.dataset.linkExistingParent||button.dataset.linkExistingPayment,month)});
 function obligationSummary(x){const total=x.obligationTotal??n(x.amount),paid=obligationPaid(x.id),remaining=roundMoney(Math.max(0,total-paid));return {total,paid,remaining}}
 function obligationDateContext(x){
