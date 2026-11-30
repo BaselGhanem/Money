@@ -8,52 +8,59 @@
   const entries=st=>Object.entries(st.months||{}).flatMap(([month,data])=>(data.items||[]).map(item=>({month,item})));
   const anchor=item=>item?.type===`income`&&(item.recurrenceId===ANCHOR||item.name===`إيداع الراتب من شركتي إلى بنكي`);
   const ruleFor=(st,item)=>(st.recurrences||[]).find(rule=>rule.id===item?.recurrenceId);
-  function allBalances(st,date,omitId=``){
+  const localStamp=(d=new Date())=>{const pad=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
+  const movementTime=item=>{if(/^([01]\d|2[0-3]):[0-5]\d$/.test(item?.time||""))return item.time;const d=new Date(item?.createdAt||"");return Number.isFinite(+d)?localStamp(d).slice(11):"00:00"};
+  const movementStamp=item=>item?.date?item.date+"T"+movementTime(item):"";
+  const compareMovements=(a,b)=>movementStamp(a).localeCompare(movementStamp(b))||String(a.createdAt||"").localeCompare(String(b.createdAt||""))||String(a.id||"").localeCompare(String(b.id||""));
+  const asStamp=(value,time="23:59")=>typeof value==="object"?movementStamp(value):String(value||"").includes("T")?String(value):value?value+"T"+time:"";
+  function allBalances(st,cutoff,omitId=``,before=false){
+    const bound=asStamp(cutoff),accept=x=>x.completed===true&&x.date&&(before?compareMovements(x,cutoff)<0:movementStamp(x)<=bound);
     const balances=Object.fromEntries(Object.entries(st.accounts||{}).map(([name,data])=>[name,cents(data.opening)]));
     for(const data of Object.values(st.months||{})){
       for(const x of data.items||[]){
-        if(x.completed!==true||x.id===omitId||x.date>date||!Object.hasOwn(balances,x.account))continue;
+        if(!accept(x)||x.id===omitId||x.obligationTotal!==undefined&&!x.obligationId||!Object.hasOwn(balances,x.account))continue;
         balances[x.account]+=x.type===`expense`?-cents(x.amount):cents(x.amount);
       }
       for(const x of data.transfers||[]){
-        if(x.completed!==true||x.date>date)continue;
+        if(!accept(x))continue;
         if(Object.hasOwn(balances,x.from))balances[x.from]-=cents(x.amount);
         if(Object.hasOwn(balances,x.to))balances[x.to]+=cents(x.amount);
       }
     }
     return Object.fromEntries(Object.entries(balances).map(([name,value])=>[name,value/100]));
   }
-  function cycles(st){
+  function cycles(st,now=localStamp()){
     const events=st.salaryCycleEvents||[];
-    const salaries=entries(st).filter(({item})=>(anchor(item)||Boolean(item.salaryInstallmentOf))&&item.completed===true&&item.date)
-      .sort((a,b)=>a.item.date.localeCompare(b.item.date)||String(a.item.confirmedAt||a.item.createdAt||``).localeCompare(String(b.item.confirmedAt||b.item.createdAt||``)));
+    const salaries=entries(st).filter(({item})=>(anchor(item)||Boolean(item.salaryInstallmentOf))&&item.completed===true&&item.date&&movementStamp(item)<=now)
+      .sort((a,b)=>compareMovements(a.item,b.item));
     const groups=new Map();
     for(const {item} of salaries){
       const month=item.recurrenceMonth||item.date.slice(0,7),label=item.date.slice(0,7);
       const record=events.find(x=>x.anchorId===item.id);
-      const group=groups.get(month)||{id:`cycle-${month}`,label,anchorMonth:month,startDate:item.date,startAt:record?.startedAt||item.confirmedAt||`${item.date}T00:00:00`,payments:[],snapshot:record?.opening||null,quality:record?.quality||`reconstructed`,reconciliation:record?.reconciliation||{},record};
+      const group=groups.get(month)||{id:`cycle-${month}`,label,anchorMonth:month,startDate:item.date,startStamp:movementStamp(item),startAt:record?.startedAt||item.confirmedAt||`${item.date}T00:00:00`,payments:[],snapshot:record?.opening||null,quality:record?.quality||`reconstructed`,reconciliation:record?.reconciliation||{},record};
       group.payments.push(item);
-      if(item.date<group.startDate){group.startDate=item.date;group.startAt=record?.startedAt||item.confirmedAt||`${item.date}T00:00:00`;group.snapshot=record?.opening||null;group.quality=record?.quality||`reconstructed`;}
+      if(item.date<group.startDate){group.startDate=item.date;group.startStamp=movementStamp(item);group.startAt=record?.startedAt||item.confirmedAt||`${item.date}T00:00:00`;group.snapshot=record?.opening||null;group.quality=record?.quality||`reconstructed`;}
       groups.set(month,group);
     }
-    const sorted=[...groups.values()].sort((a,b)=>a.startDate.localeCompare(b.startDate)||a.startAt.localeCompare(b.startAt));
+    const sorted=[...groups.values()].sort((a,b)=>compareMovements(a.payments[0],b.payments[0]));
     sorted.forEach((cycle,index)=>{
       cycle.endDate=sorted[index+1]?.startDate||null;
+      cycle.endStamp=sorted[index+1]?.startStamp||null;
+      cycle.nextAnchor=sorted[index+1]?.payments[0]||null;
       cycle.closed=Boolean(cycle.endDate);
       cycle.endSnapshot=sorted[index+1]?.snapshot||null;
-      cycle.snapshot||=allBalances(st,cycle.startDate,cycle.payments[0].id);
+      cycle.snapshot||=allBalances(st,cycle.payments[0],cycle.payments[0].id,true);
       cycle.quality=cycle.record?.quality||`reconstructed`;
     });
     return sorted;
   }
   const active=st=>cycles(st).at(-1)||null;
-  function cycleAt(st,date){
-    return cycles(st).findLast(cycle=>cycle.startDate<=date&&(!cycle.endDate||date<cycle.endDate))||null;
+  function cycleAt(st,value,time){
+    const stamp=asStamp(value,time);if(!stamp)return null;
+    const object=typeof value===`object`;
+    return cycles(st).findLast(cycle=>(object?compareMovements(value,cycle.payments[0])>=0:cycle.startStamp<=stamp)&&(!cycle.nextAnchor||(object?compareMovements(value,cycle.nextAnchor)<0:stamp<cycle.endStamp)))||null;
   }
-  function isLocked(st,date){
-    if(!date)return false;
-    return cycles(st).some(cycle=>cycle.closed&&date>=cycle.startDate&&date<cycle.endDate);
-  }
+  function isLocked(st,value,time){return Boolean(cycleAt(st,value,time)?.closed)} 
   function confirmSalary(st,item){
     if(!anchor(item)||item.completed!==true||item.salaryInstallmentOf)return false;
     st.salaryCycleEvents||=[];
@@ -62,7 +69,7 @@
     const old=cycles(st).find(cycle=>cycle.anchorMonth===month&&cycle.payments.some(payment=>payment.id!==item.id));
     const now=new Date().toISOString();
     item.confirmedAt||=now;
-    const opening=old?.snapshot||allBalances(st,item.date,item.id);
+    const opening=old?.snapshot||allBalances(st,item,item.id,true);
     st.salaryCycleEvents.push({id:item.id,anchorId:item.id,anchorMonth:month,startedAt:item.confirmedAt,opening,quality:old?old.quality:(item.date===new Intl.DateTimeFormat(`en-CA`,{year:`numeric`,month:`2-digit`,day:`2-digit`,timeZone:`Asia/Amman`}).format(new Date())?`recorded`:`reconstructed`),reconciliation:{opening:{},closing:{}},createdAt:now});
     return true;
   }
@@ -131,7 +138,7 @@
     rule.valueMode=variable?`variable`:`fixed`;
     if(variable&&previous!==`variable`)rule.lastConfirmedAmount=lastConfirmed(st,id);
     for(const {item} of entries(st)){
-      if(item.recurrenceId!==id||item.completed===true||item.obligationId||isLocked(st,item.date))continue;
+      if(item.recurrenceId!==id||item.completed===true||item.obligationId||isLocked(st,item))continue;
       const hasPayment=entries(st).some(x=>x.item.obligationId===item.id&&x.item.completed===true);
       if(hasPayment)continue;
       if(variable){
@@ -157,7 +164,7 @@
     item.invoiceConfirmedAt=new Date().toISOString();
     rule.lastConfirmedAmount=total;
     for(const {item:future} of entries(st)){
-      if(future.id===id||future.recurrenceId!==rule.id||future.completed===true||future.invoiceConfirmed!==false||future.date<=item.date||isLocked(st,future.date))continue;
+      if(future.id===id||future.recurrenceId!==rule.id||future.completed===true||future.invoiceConfirmed!==false||future.date<=item.date||isLocked(st,future))continue;
       if(entries(st).some(x=>x.item.obligationId===future.id&&x.item.completed===true))continue;
       future.estimatedAmount=total;future.obligationTotal=total;future.amount=total;
     }
@@ -168,7 +175,7 @@
     let changed=false;
     for(const {month,item} of entries(st)){
       if(item.type!==`expense`||item.obligationId||item.completed===true||!item.date||item.date>=today)continue;
-      const attached=cycleAt(st,item.date),target=current.id;
+      const attached=cycleAt(st,item),target=current.id;
       if(attached?.id===target||st.salaryCarryEvents.some(event=>event.itemId===item.id&&event.toCycleId===target))continue;
       const intended=salaryTargetMonth(st,item);
       if(intended){if(intended>=current.startDate.slice(0,7))continue;if(status(st,item,today)===`waitingSalary`)continue;}
@@ -183,20 +190,20 @@
   }
   function movementCycle(st,item){
     if(item.completed!==true)return null;
-    return cycleAt(st,item.date);
+    return cycleAt(st,item);
   }
   function story(st,chosen){
     const cs=cycles(st);const selected=cs.find(x=>x.id===chosen)||cs.at(-1);
     if(!selected)return null;
     const next=selected.endDate;
     const start=selected.startDate;
-    const included=entries(st).filter(({item})=>item.completed===true&&item.date>=start&&(!next||item.date<next));
+    const included=entries(st).filter(({item})=>item.completed===true&&item.date&&!(item.obligationTotal!==undefined&&!item.obligationId)&&compareMovements(item,selected.payments[0])>=0&&(selected.nextAnchor?compareMovements(item,selected.nextAnchor)<0:movementStamp(item)<=localStamp()));
     const incomers=included.filter(x=>x.item.type===`income`);
     const spenders=included.filter(x=>x.item.type===`expense`);
     const adjustments=included.filter(x=>![`income`,`expense`].includes(x.item.type));
     const sum=xs=>xs.reduce((v,x)=>v+cents(x.item.amount),0)/100;
     const income=sum(incomers),expense=sum(spenders),adj=sum(adjustments);
-    const first=selected.snapshot||{},last=selected.endSnapshot||allBalances(st,new Date().toISOString().slice(0,10));
+    const first=selected.snapshot||{},last=selected.nextAnchor?(selected.endSnapshot||allBalances(st,selected.nextAnchor,selected.nextAnchor.id,true)):allBalances(st,localStamp());
     const total=object=>Object.values(object).reduce((v,x)=>v+cents(x),0)/100;
     const byCategory={};
     for(const {item} of spenders){const cat=item.category||`غير مصنف`;byCategory[cat]=(byCategory[cat]||0)+cents(item.amount);}
@@ -262,7 +269,10 @@
   document.addEventListener(`change`,event=>{if(event.target.id===`fsCycleSelect`){const state=window.SalaryPlannerBridge?.snapshot();if(state)render(state,event.target.value)}});
 function validation(stored,proposed){
  if(!stored?.months)return true;
- const protectedDate=x=>x?.date&&(window.FinancialStory.isLocked(stored,x.date)||window.FinancialStory.isLocked(proposed,x.date));
+ const protectedDate=x=>x?.date&&(window.FinancialStory.isLocked(stored,x)||window.FinancialStory.isLocked(proposed,x));
+ if(cycles(stored).some(c=>c.closed)){
+  for(const account of new Set([...Object.keys(stored.accounts||{}),...Object.keys(proposed.accounts||{})]))if(cents(stored.accounts?.[account]?.opening)!==cents(proposed.accounts?.[account]?.opening))return false;
+ }
  const previous=new Map();
  for(const data of Object.values(stored.months)){
   for(const kind of [`items`,`transfers`])for(const item of data[kind]||[])previous.set(`${kind}:${item.id}`,item);

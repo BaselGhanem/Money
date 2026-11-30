@@ -21,7 +21,7 @@ function unpack(state){
   for(const kind of [`items`,`transfers`])for(const source of data[kind]||[]){
    if(!source.id||movements[source.id])throw new SyncConflict(`duplicate movement ID`);
    const record=copy(source);
-   if(kind===`items`&&record.obligationTotal!==undefined&&!(typeof window!==`undefined`&&window.FinancialStory?.isLocked(state,record.date))){delete record.amount;delete record.completed}
+   if(kind===`items`&&record.obligationTotal!==undefined&&!(typeof window!==`undefined`&&window.FinancialStory?.isLocked(state,record))){delete record.amount;delete record.completed}
    movements[source.id]={month,kind,record};
   }
  }
@@ -30,13 +30,16 @@ function unpack(state){
 function entries(state){return Object.values(state?.months||{}).flatMap(data=>data.items||[])}
 function validateAndRecompute(state){
  const items=entries(state),byId=new Map(items.map(item=>[item.id,item])),paid=new Map(),occurrences=new Map();
+ for(const data of Object.values(state?.months||{}))for(const transfer of data.transfers||[]){
+  if(!Number.isFinite(Number(transfer.amount))||Number(transfer.amount)<=0||!transfer.from||!transfer.to||transfer.from===transfer.to||!Object.hasOwn(state.accounts||{},transfer.from)||!Object.hasOwn(state.accounts||{},transfer.to))throw new SyncConflict(`invalid transfer amount or accounts`);
+ }
  for(const item of items){
   if(item.obligationId){const parent=byId.get(item.obligationId);if(!parent||parent.obligationTotal===undefined||parent.type!==`expense`||item.type!==`expense`||item.obligationId===item.id||item.recurring===true)throw new SyncConflict(`invalid payment link`);if(item.completed===true){const value=Number(item.amount);if(!Number.isFinite(value)||value<=0)throw new SyncConflict(`invalid completed payment amount`);paid.set(parent.id,(paid.get(parent.id)||0)+value)}}
   if(item.recurrenceId&&item.recurrenceMonth&&!item.obligationId){const key=`${item.recurrenceId}:${item.recurrenceMonth}`;if(occurrences.has(key))throw new SyncConflict(`duplicate recurrence occurrence`);occurrences.set(key,item.id)}
  }
  for(const item of items){
-  if(item.obligationTotal!==undefined){const total=Number(item.obligationTotal),sum=Math.round((paid.get(item.id)||0)*100)/100;if(!Number.isFinite(total)||total<0||sum>total+.005)throw new SyncConflict(`payments exceed obligation total`);if(!(typeof window!==`undefined`&&window.FinancialStory?.isLocked(state,item.date))){item.amount=Math.round((total-sum)*100)/100;item.completed=item.amount<.005}}
-  else if(!Number.isFinite(Number(item.amount))||([`income`,`expense`,`previous`].includes(item.type)&&Number(item.amount)<0))throw new SyncConflict(`invalid movement amount`);
+  if(item.obligationTotal!==undefined){const total=Number(item.obligationTotal),sum=Math.round((paid.get(item.id)||0)*100)/100;if(!Number.isFinite(total)||total<0||sum>total+.005)throw new SyncConflict(`payments exceed obligation total`);if(!(typeof window!==`undefined`&&window.FinancialStory?.isLocked(state,item))){item.amount=Math.round((total-sum)*100)/100;item.completed=item.amount<.005}}
+  else if(!Number.isFinite(Number(item.amount))||([`income`,`expense`].includes(item.type)&&Number(item.amount)<0))throw new SyncConflict(`invalid movement amount`);
  }
  return state;
 }

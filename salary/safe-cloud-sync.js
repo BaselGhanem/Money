@@ -68,7 +68,7 @@ function showReview(){
   overlay.querySelector(`[data-sync-use-cloud]`).onclick=async()=>{
    if(!user||!db)return;
    if(!confirm(`استبدال العرض الحالي بنسخة السحابة؟ ستبقى نسخة الجهاز في سجل الاسترجاع ويمكن تنزيلها قبل المتابعة.`))return;
-   try{const snap=await reference().get();if(!snap.exists)return;const payload=snap.data().payload;checkpoint(`user-reviewed-cloud-version`,read());setBase(payload);blocked=false;remoteConflict=null;apply(payload);overlay.hidden=true;setStatus(`online`,`تم تحميل النسخة التي اخترتها`)}catch(error){handleError(error)}
+   try{const snap=await reference().get();if(!snap.exists)return;const payload=snap.data().payload;checkpoint(`user-reviewed-cloud-version`,read());observeEpoch(snap.data());setBase(payload);blocked=false;remoteConflict=null;apply(payload);overlay.hidden=true;setStatus(`online`,`تم تحميل النسخة التي اخترتها`)}catch(error){handleError(error)}
   };
   overlay.addEventListener(`keydown`,event=>{if(event.key===`Escape`){overlay.hidden=true;document.querySelector(`#moneyCloudPill button`)?.focus()}if(event.key===`Tab`){const buttons=[...overlay.querySelectorAll(`button`)];if(event.shiftKey&&document.activeElement===buttons[0]){event.preventDefault();buttons.at(-1).focus()}else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();buttons[0].focus()}}});
   document.body.append(overlay);
@@ -80,9 +80,11 @@ function baseKey(){return `${META}.${user.uid}`}
 function epochKey(){return `${META}.epoch.${user.uid}`}
 function observeEpoch(doc){const epoch=doc?.restoreEpoch||`none`,previous=localStorage.getItem(epochKey());serverEpoch=epoch;nativeSet.call(localStorage,epochKey(),epoch);if(previous!==epoch&&epoch!==`none`){checkpoint(`before-restore`,read());return true}return false}
 function setBase(payload){
- const value={uid:user.uid,payload:core.copy(payload)};
+ const value={uid:user.uid,epoch:serverEpoch||`none`,payload:core.copy(payload)};
  // A baseline is only updated after a server read or a successful transaction.
  nativeSet.call(sessionStorage,baseKey(),JSON.stringify(value));
+ // Keep a per-account acknowledged baseline across browser restarts. If storage is full, the session baseline remains valid.
+ try{nativeSet.call(localStorage,baseKey(),JSON.stringify(value))}catch(error){console.warn(`Persistent salary sync baseline unavailable`,error.name)}
  base=value.payload;
 }
 function publishToApp(payload){view=core.copy(payload);window.dispatchEvent(new CustomEvent(`salary:cloud-state`,{detail:core.copy(payload)}))}
@@ -112,7 +114,7 @@ async function flush(){
    if((document.restoreEpoch||`none`)!==serverEpoch)throw new core.SyncConflict(`restore epoch changed`);
    remoteConflict=core.copy(remote);
    const merged=core.merge(baseAtStart,localAtStart,remote);
-   if(!snapshot.exists||!core.equal(merged,remote))transaction.set(ref,{app:`salary`,payload:merged,syncProtocol:2,revision:Number(document.revision||0)+1,clientId,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAtMs:Date.now()},{merge:false});
+   if(!snapshot.exists||!core.equal(merged,remote))transaction.set(ref,{app:`salary`,payload:merged,syncProtocol:2,revision:Number(document.revision||0)+1,restoreEpoch:document.restoreEpoch||`none`,clientId,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAtMs:Date.now()},{merge:false});
    return merged;
   });
   if(requestGeneration!==generation||user?.uid!==owner)return;
@@ -169,7 +171,9 @@ window.addEventListener(`storage`,event=>{
 async function initialize(){
  const owner=user.uid,epoch=generation;
  ready=false;const snap=await reference().get();if(epoch!==generation||owner!==user?.uid)return;
- const current=read(),saved=parse(sessionStorage.getItem(baseKey()));
+ const current=read(),sessionBase=parse(sessionStorage.getItem(baseKey())),persistentBase=parse(localStorage.getItem(baseKey()));
+ const docEpoch=snap.exists?(snap.data().restoreEpoch||`none`):`none`;
+ const saved=[sessionBase,persistentBase].find(v=>v?.uid===owner&&v.payload&&(v.epoch||`none`)===docEpoch);
  if(!snap.exists){serverEpoch=`none`;setBase(current||{months:{}});ready=true;await flush();return}
  const restored=observeEpoch(snap.data());
  const remote=snap.data().payload;if(!remote?.months)throw new core.SyncConflict(`invalid cloud state`);
