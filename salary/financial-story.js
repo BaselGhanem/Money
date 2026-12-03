@@ -13,6 +13,22 @@
   const movementStamp=item=>item?.date?item.date+"T"+movementTime(item):"";
   const isFutureMovement=(item,now=localStamp())=>Boolean(item?.date&&movementStamp(item)>now);
   const compareMovements=(a,b)=>movementStamp(a).localeCompare(movementStamp(b))||String(a.createdAt||"").localeCompare(String(b.createdAt||""))||String(a.id||"").localeCompare(String(b.id||""));
+  // A recorded salary fulfills that account's forecast for the same payroll month.
+  // Never mutate either record, compare their amounts, or match an unrelated income.
+  const payrollDate=date=>typeof date===`string`&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
+  const salaryOccurrenceKey=(month,account)=>/^\d{4}-(0[1-9]|1[0-2])$/.test(month||``)&&typeof account===`string`&&account.trim()?JSON.stringify([month,account]):null;
+  function actualSalaryKeys(st,now=localStamp()){
+    const keys=new Set();
+    for(const {item} of entries(st)){
+      if(!anchor(item)||item.completed!==true||item.salaryInstallmentOf||!payrollDate(item.date)||movementStamp(item)>now||!Number.isFinite(Number(item.amount))||Number(item.amount)<=0)continue;
+      const key=salaryOccurrenceKey(item.recurrenceMonth||item.date.slice(0,7),item.account);
+      if(key)keys.add(key);
+    }
+    return keys;
+  }
+  function salaryForecastSatisfied(item,keys){
+    return item?.completed!==true&&item?.generatedRecurring===true&&item?.recurring===true&&Boolean(item.recurrenceId)&&!item.salaryInstallmentOf&&anchor(item)&&keys.has(salaryOccurrenceKey(item.recurrenceMonth,item.account));
+  }
   const asStamp=(value,time="23:59")=>typeof value==="object"?movementStamp(value):String(value||"").includes("T")?String(value):value?value+"T"+time:"";
   function allBalances(st,cutoff,omitId=``,before=false){
     const bound=asStamp(cutoff),accept=x=>x.completed===true&&x.date&&(before?compareMovements(x,cutoff)<0:movementStamp(x)<=bound);
@@ -289,5 +305,5 @@ function validation(stored,proposed){
  }
  return true;
 }
-  window.FinancialStory={ANCHOR,entries,anchor,isFutureMovement,validateLockedChanges:validation,cycles,active,cycleAt,isLocked,confirmSalary,salaryLinked,salaryTargetMonth,salaryOccurrenceMonth,status,statusNames,canPay,lastConfirmed,configure,confirmInvoice,carry,story,render,renderPolicy,amount};
+  window.FinancialStory={ANCHOR,entries,anchor,actualSalaryKeys,salaryOccurrenceKey,salaryForecastSatisfied,isFutureMovement,validateLockedChanges:validation,cycles,active,cycleAt,isLocked,confirmSalary,salaryLinked,salaryTargetMonth,salaryOccurrenceMonth,status,statusNames,canPay,lastConfirmed,configure,confirmInvoice,carry,story,render,renderPolicy,amount};
 })();
