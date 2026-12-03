@@ -89,7 +89,11 @@ test(`November salary activates commitments across the calendar boundary`,()=>{
  assert.equal(financial.status(state,{...item,salaryLinked:false},`2026-11-25`),`upcoming`);
  assert.equal(financial.status(state,{...item,recurrenceMonth:`2026-12`,date:`2026-12-29`},`2026-11-27`),`waitingSalary`);
  assert.equal(financial.cycles(state).at(-1).label,`2026-11`);
- assert.match(app,/const items=all\(\)\.filter\(x=>x\.completed!==true&&window\.FinancialStory\.status/);
+ const pendingSource=app.slice(app.indexOf(`function pendingEntries(`),app.indexOf(`function renderPending(){`));
+ const pending=new Function(`all`,`window`,`st`,`salaryCycleRanges`,`salaryCycleContains`,pendingSource+';return {pendingEntries,dueNowStatus}')( ()=>[item,{...item,id:'done',completed:true},{...item,id:'different-cycle'}], {FinancialStory:financial},state,()=>[{key:'current'}], x=>x.id!=='different-cycle');
+ const today=pending.pendingEntries('current','2026-11-26').filter(x=>pending.dueNowStatus(x.state));
+ assert.deepEqual(today.map(x=>x.item.id),['r-11']);
+ assert.equal(pending.pendingEntries('all','2026-11-26').length,2);
 });
 
 
