@@ -97,9 +97,6 @@ body.light #dailyInsights{
 #dailyInsights #dashboardAccounts .accountCard .bal{font-size:22px;line-height:1.4}
 #dailyInsights #dashboardAccounts .accountCard :is(.open,.accountCompare){color:var(--ins-muted);line-height:1.6}
 #dailyInsights #dashboardAccounts .accountCard .open{margin-top:6px;padding-top:6px}
-#dailyInsights #recentList{border-radius:12px;background:var(--ins-surface);gap:0}
-#dailyInsights #recentList>.tx{margin:0!important;min-width:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1}
-#dailyInsights #recentList>.tx+.tx{border-top:1px solid var(--ins-line)!important}
 #dailyInsights .empty{color:var(--ins-muted);padding:10px 0}
 @media(max-width:760px){
  #dailyInsights>summary{min-height:64px;padding:10px 12px;gap:8px;grid-template-columns:36px minmax(0,1fr) 23px}
@@ -109,7 +106,79 @@ body.light #dailyInsights{
  #dailyInsights .insightsOverviewGrid,#dailyInsights .insightsPair{grid-template-columns:1fr;gap:8px}
  #dailyInsights .insightsJump{gap:0 3px}
  #dailyInsights .insightsJump a{font-size:11px;padding-inline:6px}
- #dailyInsights #recentList>.tx{padding:8px!important;gap:5px}
  #dailyInsights .insightsFoot{gap:8px}
+}
+/* Period cards: scan the amount and status first, reveal actions on demand. */
+#insightsMovements .periodCards{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,282px),1fr));
+ gap:10px;max-inline-size:1080px;margin-inline:auto;align-items:stretch;
+}
+#insightsMovements .periodCards>.empty{grid-column:1/-1}
+#insightsMovements .periodCard{
+ --period-positive:#8cdec1;--period-negative:#ffb0b4;--period-pending:#edc887;
+ display:grid;align-content:start;grid-template-rows:auto auto 1fr auto;min-width:0;gap:9px;
+ padding:13px 14px 8px;border:1px solid var(--ins-line);border-radius:15px;
+ background:color-mix(in srgb,var(--ins-surface) 65%,var(--ins-bg));color:var(--ins-text);
+}
+body.light #insightsMovements .periodCard{--period-positive:#136045;--period-negative:#9d3443;--period-pending:#755420}
+#insightsMovements .periodCard:has(.periodActions[open]){position:relative;z-index:2}
+#insightsMovements .periodCardHead{
+ display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,max-content);
+ gap:8px;align-items:start;
+}
+#insightsMovements .periodIcon{
+ display:grid;place-items:center;inline-size:33px;block-size:33px;
+ border-radius:10px;background:var(--ins-quiet);color:var(--ins-accent);font-size:17px;font-weight:800;
+}
+#insightsMovements .periodIdentity{min-width:0}
+#insightsMovements .periodIdentity>span{display:block;color:var(--ins-muted);font-size:10px;line-height:1.3;margin-bottom:4px}
+#insightsMovements .periodIdentity h4{font-size:13px;line-height:1.55;color:var(--ins-text);margin:0;overflow-wrap:anywhere}
+#insightsMovements .periodAmount{text-align:end;font-variant-numeric:tabular-nums;padding-top:1px;min-width:0}
+#insightsMovements .periodAmount bdi{font-size:15px;font-weight:850;overflow-wrap:anywhere}
+#insightsMovements .periodAmount small{display:block;font-size:10px;color:var(--ins-muted);margin-top:2px}
+#insightsMovements [data-period-type=income] .periodAmount{color:var(--period-positive)}
+#insightsMovements [data-period-type=expense] .periodAmount{color:var(--period-negative)}
+#insightsMovements .periodMeta{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 7px;color:var(--ins-muted);font-size:11px;line-height:1.55;min-width:0}
+#insightsMovements .periodMeta>*{min-width:0;overflow-wrap:anywhere}
+#insightsMovements .periodMeta>*+*:before{content:"·";margin-inline-end:7px;color:var(--ins-accent)}
+#insightsMovements .periodProgress{align-self:start;display:grid;gap:5px}
+#insightsMovements .periodProgress>div:first-child{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 7px;font-size:10px;color:var(--ins-muted)}
+#insightsMovements .periodProgress bdi{color:var(--ins-text);font-weight:700}
+#insightsMovements .periodProgress [role=progressbar]{height:4px;border-radius:8px;background:var(--ins-line);overflow:hidden}
+#insightsMovements .periodProgress i{display:block;height:100%;background:var(--ins-accent);border-radius:8px}
+#insightsMovements .periodFoot{grid-row:4;display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--ins-line)}
+#insightsMovements .periodState,#insightsMovements .periodActions summary{
+ display:inline-flex;align-items:center;gap:6px;min-height:43px;padding-inline:4px;
+ color:var(--ins-muted);font-size:11px;font-weight:750;cursor:pointer;
+}
+#insightsMovements .periodState input{inline-size:15px;block-size:15px;margin:0;accent-color:#137e77;cursor:pointer}
+#insightsMovements .periodState:has(input:focus-visible){outline:2px solid var(--ins-accent);outline-offset:1px;border-radius:6px}
+#insightsMovements .periodCard.isPending .periodState span{color:var(--period-pending)}
+#insightsMovements .periodCard.isCompleted .periodState span{color:var(--period-positive)}
+#insightsMovements .periodActions{position:relative;max-width:100%}
+#insightsMovements .periodActions summary{list-style:none;border-radius:7px;padding-inline:6px;color:var(--ins-accent)}
+#insightsMovements .periodActions summary:after{content:"⌄";font-size:14px;line-height:1}
+#insightsMovements .periodActions[open] summary:after{transform:rotate(180deg)}
+#insightsMovements .periodActions summary::-webkit-details-marker{display:none}
+#insightsMovements .periodMenu{
+ position:absolute;inset-inline-end:0;inset-block-start:calc(100% - 2px);z-index:1;
+ min-width:0;width:min(230px,62vw);max-height:min(290px,55dvh);overflow:auto;
+ display:grid;gap:2px;padding:6px;border:1px solid var(--ins-line);border-radius:12px;
+ background:var(--ins-bg);box-shadow:0 9px 25px #0004;
+}
+#insightsMovements .periodActions:not([open]) .periodMenu,#insightsMovements .periodNotes:empty{display:none}
+#insightsMovements .periodNotes{display:grid;gap:4px;padding:6px;color:var(--ins-muted);font-size:11px}
+#insightsMovements .periodMenu>button,#insightsMovements .periodMenu .btn{
+ min-width:0;min-height:40px;width:100%;padding:7px 9px;text-align:start;white-space:normal;
+ border:0;border-radius:7px;background:transparent;color:var(--ins-text);font:inherit;font-size:11px;cursor:pointer;
+}
+#insightsMovements .periodMenu>button:hover,#insightsMovements .periodMenu .btn:hover,
+#insightsMovements .periodActions summary:hover{background:var(--ins-quiet)}
+#insightsMovements .periodMenu .fs-policy-inline{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:4px 4px 6px;border-bottom:1px solid var(--ins-line);min-width:0}
+@media(max-width:380px){
+ #insightsMovements .periodCard{padding-inline:9px}
+ #insightsMovements .periodCardHead{gap:6px}
+ #insightsMovements .periodIcon{inline-size:29px;block-size:29px}
+ #insightsMovements .periodAmount bdi{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){#dailyInsights .insightsChevron svg,#dailyInsights .flowFill{transition:none!important}}

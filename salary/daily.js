@@ -2,6 +2,15 @@
 const home=document.getElementById(`dashboardPage`);
 const section=document.getElementById(`dailyInsights`);
 if(section){
+  const period=section.querySelector(`#recentList`);
+  const closePeriodMenus=except=>period?.querySelectorAll(`.periodActions[open]`).forEach(menu=>{if(menu!==except)menu.open=false});
+  period?.addEventListener(`toggle`,event=>{if(event.target.matches(`.periodActions[open]`))closePeriodMenus(event.target)},true);
+  document.addEventListener(`click`,event=>{if(!event.target.closest(`#recentList .periodActions`))closePeriodMenus()});
+  period?.addEventListener(`keydown`,event=>{
+    if(event.key!==`Escape`)return;
+    const menu=event.target.closest(`.periodActions[open]`);
+    if(menu){menu.open=false;menu.querySelector(`summary`)?.focus();event.stopPropagation()}
+  });
   section.querySelector(`.insightsJump`)?.addEventListener(`click`,event=>{
     const link=event.target.closest(`a[href^="#"]`);
     if(!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
