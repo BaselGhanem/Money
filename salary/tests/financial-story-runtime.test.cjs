@@ -122,3 +122,46 @@ test(`a settled November 28 occurrence funded by October salary does not block N
  assert.equal(financial.salaryOccurrenceMonth(state,old),`2026-10`);assert.equal(old.completed,true);
  assert.equal(next.length,1);assert.equal(next[0].salaryMonth,`2026-11`);assert.equal(next[0].amount,25);assert.equal(financial.status(state,next[0],`2026-11-27`),`due`);
 });
+
+test('recorded salary replaces the matching monthly forecast without altering either record',()=>{
+ const {financial}=load(), now='2026-12-03T12:00';
+ const name='إيداع الراتب من شركتي إلى بنكي';
+ const actual={id:'actual',name,type:'income',date:'2026-11-24',time:'09:10',account:'Bank',amount:1425.75,completed:true,recurring:false};
+ const forecast={id:'forecast',name,type:'income',date:'2026-11-29',account:'Bank',amount:1250,completed:false,recurring:true,generatedRecurring:true,recurrenceMonth:'2026-11',recurrenceId:financial.ANCHOR};
+ const next={...forecast,id:'next',date:'2026-12-28',recurrenceMonth:'2026-12'};
+ const unrelated={...forecast,id:'other',name:'Other income',recurrenceId:'other-income'};
+ const otherAccount={...forecast,id:'different-account',account:'Wallet'};
+ const manualPlan={...forecast,id:'manual-plan',generatedRecurring:false};
+ const make=items=>({accounts:{Bank:{opening:0}},months:{'2026-11':{items,transfers:[]},'2026-12':{items:[next],transfers:[]}}});
+ const state=make([actual,forecast,unrelated,otherAccount,manualPlan]);
+ const original=JSON.stringify(state);
+ const get=financial.actualSalaryKeys(state,now);
+ assert.equal(financial.salaryForecastSatisfied(forecast,get),true);
+ for(const item of [next,unrelated,otherAccount,manualPlan,actual])assert.equal(financial.salaryForecastSatisfied(item,get),false);
+ for(const item of [{...actual,amount:900},{...actual,amount:1250},{...actual,date:'2026-11-30'}])assert.equal(financial.salaryForecastSatisfied(forecast,financial.actualSalaryKeys(make([item]),now)),true);
+ for(const item of [{...actual,completed:false},{...actual,amount:0},{...actual,name:'Other income'},{...actual,date:'2026-11-31'},{...actual,date:'2026-12-04',recurrenceMonth:'2026-11'},{...actual,salaryInstallmentOf:'cycle-2026-10'}])assert.equal(financial.salaryForecastSatisfied(forecast,financial.actualSalaryKeys(make([item]),now)),false);
+ const allCode=app.slice(app.indexOf('function all(){'),app.indexOf('const defaultCategories'));
+ const monthCode=app.slice(app.indexOf('function monthDelta'),app.indexOf('function openingBalance'));
+ const read=new Function('st','window','isInactivePayment','roundMoney','n',allCode+monthCode+';return {all,monthDelta}')(
+  state,{FinancialStory:{...financial,actualSalaryKeys:s=>financial.actualSalaryKeys(s,now)}},()=>false,x=>Math.round(x*100)/100,Number);
+ assert.deepEqual(read.all().map(x=>x.id),['actual','other','different-account','manual-plan','next']);
+ assert.equal(read.monthDelta('Bank',state.months['2026-11'],true),1425.75);
+ assert.equal(read.monthDelta('Bank',state.months['2026-11'],false),1425.75+1250*2);
+ assert.equal(JSON.stringify(state),original);
+});
+
+test('recurrence generation keeps the next salary forecast but does not recreate one already fulfilled',()=>{
+ const {financial}=load();
+ const name='إيداع الراتب من شركتي إلى بنكي';
+ const month='2026-11';
+ const rule={id:financial.ANCHOR,startMonth:month,versions:[{from:'0000-01-01',day:28}],template:{name,type:'income',account:'Bank',amount:1250}};
+ const st={recurrences:[rule],months:{[month]:{items:[{id:'salary',name,type:'income',amount:1425.75,completed:true,account:'Bank',date:'2026-11-24'}],transfers:[]}}};
+ const code=app.slice(app.indexOf('function ensure(m,accept=null)'),app.indexOf('function ensureSalaryCommitments()'));
+ const ensure=new Function('st','window','normalizeRecurrences','localToday','recurrenceDate','recurrenceActiveAt','recurrenceAmount',code+';return ensure')(
+   st,{FinancialStory:{...financial,actualSalaryKeys:s=>financial.actualSalaryKeys(s,'2026-11-27T12:00')}},()=>{},()=> '2026-11-27',(_rule,month)=>month+'-28',()=>true,r=>r.template.amount);
+ ensure(month);
+ ensure('2026-12');
+ assert.deepEqual(st.months[month].items.map(x=>x.id),['salary']);
+ assert.equal(st.months['2026-12'].items[0].completed,false);
+ assert.equal(st.months['2026-12'].items[0].amount,1250);
+});
