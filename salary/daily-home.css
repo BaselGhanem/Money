@@ -117,3 +117,12 @@ body.light #dashboardPage #dailyHome{
 #dailyToday>.dailyMovement .txEnd>.amount{align-self:start;line-height:1.45}
 #dashboardPage #dailyHome>.scrollDock:has(>.dailyHero){padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
 #dailyHome .dailyAccountsHead>a{text-decoration:none}
+@media(max-width:760px){
+  #dailyHome #dailyToday>.dailyMovement{
+    grid-template-columns:26px minmax(0,1fr) auto!important;
+    padding:7px 8px!important;border-radius:12px!important;box-shadow:none!important;
+  }
+  #dailyHome #dailyToday>.dailyMovement>.txEnd{display:contents!important}
+  #dailyHome>.sectionHead,#dailyHome .dailyAccountsHead{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+  #dailyHome>.sectionHead>a,#dailyHome>.sectionHead>button,#dailyHome .dailyAccountsHead>a{width:auto;flex:0 0 auto;padding-inline:10px}
+}
