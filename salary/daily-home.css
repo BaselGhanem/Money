@@ -1,0 +1,119 @@
+/* The day view is intentionally quiet; other pages keep their existing layout. */
+#dashboardPage #dailyHome{
+  --daily-balance-bg:#102026;
+  --daily-balance-fg:#f3f8f7;
+  --daily-balance-muted:#adbfbe;
+  --daily-balance-line:#33474c;
+}
+body.light #dashboardPage #dailyHome{
+  --daily-balance-bg:#f5f8f8;
+  --daily-balance-fg:#163238;
+  --daily-balance-muted:#4e6669;
+  --daily-balance-line:#d8e3e3;
+}
+#dashboardPage #dailyHome .dailyHero{
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;
+  align-items:center;gap:clamp(14px,2.8vw,30px);min-height:0!important;
+  padding:clamp(18px,3vw,32px)!important;border-radius:23px;
+  background:var(--daily-balance-bg)!important;
+  color:var(--daily-balance-fg)!important;border:1px solid var(--daily-balance-line)!important;
+  box-shadow:none!important;
+}
+#dashboardPage #dailyHome .dailyHero::after{content:none}
+#dailyHome .dailyBalancePrimary{min-width:0;display:grid;gap:4px}
+#dailyHome .dailyBalancePrimary>span{font-size:13px;font-weight:700}
+#dailyHome .dailyBalancePrimary>strong{
+  font-size:clamp(30px,4vw,53px);font-weight:850;letter-spacing:-.025em;
+  line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+#dailyHome .dailyBalancePrimary>small,#dailyHome .dailyForecast>small{font-size:12px;color:var(--daily-balance-muted);line-height:1.6}
+#dashboardPage #dailyHome .dailyForecast{
+  grid-column:auto;min-width:0;padding:0 16px 0 0;
+  border:0;border-inline-start:1px solid var(--daily-balance-line);
+  border-radius:0;background:none;color:inherit;
+}
+#dailyHome .dailyForecast>bdi{font-size:clamp(17px,2.4vw,25px);font-variant-numeric:tabular-nums}
+#dailyHome .dailyForecast>bdi.negative{color:var(--danger)}
+#dashboardPage #dailyHome .dailyHero>.btn.primary{
+  grid-column:auto;justify-self:end;align-self:center;
+  min-height:44px;margin:0;padding:8px 16px;background:var(--accent)!important;
+  border:0!important;color:#06292c!important;white-space:nowrap;
+}
+#dashboardPage #dailyHome .dailyFollowUp{
+  min-height:48px;margin:10px 0 0;padding:9px 14px;border-radius:13px;
+  background:var(--surface);box-shadow:none;
+}
+#dailyHome .dailyFollowUp>span{gap:2px}
+#dailyHome .dailyFollowUpCount{padding:3px 8px}
+#dailyHome .dailyAccountsHead{margin:19px 0 8px}
+#dailyHome .dailyAccountsHead h2{margin:0}
+#dailyHome .dailyAccountsHead>a{min-height:40px}
+#dailyHome #heroAccounts{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
+  gap:8px;align-items:stretch;width:100%;
+}
+#dailyHome #heroAccounts .heroAccount{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;
+  align-content:center;column-gap:7px;row-gap:7px;text-align:start;min-width:0;
+  padding:10px 12px;min-height:70px;border:1px solid var(--hairline);border-radius:13px;
+  background:var(--surface);color:var(--text-strong);box-shadow:none;transform:none;overflow:hidden;
+}
+#dailyHome #heroAccounts .heroAccount:hover{border-color:var(--brand-line)}
+#dailyHome #heroAccounts .heroAccount:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#dailyHome #heroAccounts .heroAccountEngraving,#dailyHome #heroAccounts .heroAccount::before,#dailyHome #heroAccounts .heroAccount::after{display:none}
+#dailyHome #heroAccounts .heroAccountName{font-size:13px;line-height:1.4;overflow-wrap:anywhere;white-space:normal}
+#dailyHome #heroAccounts .heroAccount>strong{
+  font-size:14px;line-height:1.35;justify-self:end;text-align:end;
+  font-variant-numeric:tabular-nums;white-space:nowrap;color:inherit;
+}
+#dailyHome #heroAccounts .heroAccount>strong.negative,#dailyHome #heroAccounts .heroForecastNegative{color:var(--danger)}
+#dailyHome #heroAccounts .heroAccountState{grid-column:1/-1;position:static;justify-self:start}
+#dailyHome #heroAccounts .heroAccountForecast{grid-column:1/-1;width:100%;border-top:1px solid var(--hairline);padding-top:6px;margin:0}
+#dailyHome #heroAccounts .heroForecastLine{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:11px;color:var(--text-soft)}
+#dailyHome #heroAccounts .heroForecastLine bdi{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text-strong)}
+#dailyHome #heroAccounts .heroForecastLine bdi.heroForecastNegative{color:var(--danger)}
+/* Keep the due amount available as text without adding a third visible line. */
+#dailyHome #heroAccounts .heroForecastDelta{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#dailyHome #heroAccounts .fieldHelp{grid-column:1/-1}
+#dailyHome #dailyToday>.dailyMovement{
+  grid-template-columns:26px minmax(0,1fr) auto;grid-template-rows:auto auto;
+  column-gap:9px;row-gap:1px;align-items:center;padding:8px 11px;border-radius:12px;
+}
+#dailyToday>.dailyMovement>.completionToggle{grid-column:1;grid-row:1/3;align-self:center}
+#dailyToday>.dailyMovement>.txIcon{display:none}
+#dailyToday>.dailyMovement>.txMain,#dailyToday>.dailyMovement>.txEnd{display:contents}
+#dailyToday>.dailyMovement>.txMain>strong{
+  grid-column:2;grid-row:1;font-size:14px;line-height:1.45;min-width:0;overflow-wrap:anywhere;white-space:normal;
+}
+#dailyToday>.dailyMovement .dailyMovementContext{
+  grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;align-self:center;
+  align-items:center;gap:3px 8px;line-height:1.35;min-width:0;color:var(--text-soft);
+}
+#dailyToday>.dailyMovement .dailyMovementContext :is(span,time){font-size:11px;margin:0;overflow-wrap:anywhere;color:inherit}
+#dailyToday>.dailyMovement .dailyMovementContext time{white-space:nowrap}
+#dailyToday>.dailyMovement .txEnd>.amount{
+  grid-column:3;grid-row:1;justify-self:end;text-align:end;margin:0;padding:0;
+  border:0;white-space:nowrap;font-size:clamp(13px,3.4vw,17px);font-variant-numeric:tabular-nums;
+}
+#dailyToday>.dailyMovement .txEnd>.movementMore{grid-column:3;grid-row:2;justify-self:end;align-self:center}
+#dailyToday>.dailyMovement .movementMore>summary{min-height:40px;padding:4px 8px}
+@media(max-width:760px){
+  #dashboardPage #dailyHome .dailyHero{grid-template-columns:minmax(0,1fr);gap:11px;padding:16px!important;border-radius:18px}
+  #dashboardPage #dailyHome .dailyForecast{border:0;border-top:1px solid var(--daily-balance-line);padding:9px 0 0;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+  #dailyHome .dailyForecast>small{grid-column:1/-1}
+  #dailyHome .dailyForecast>bdi{justify-self:end}
+  /* The mobile dock already exposes the same add movement action. */
+  #dashboardPage #dailyHome .dailyHero>.btn.primary{display:none!important}
+  #dailyHome #heroAccounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dailyHome #heroAccounts .heroAccount{padding:8px;gap:5px;min-height:62px}
+  #dailyHome #heroAccounts .heroAccountName{font-size:11px}
+  #dailyHome #heroAccounts .heroAccount>strong{font-size:12px}
+  #dailyHome #dailyToday>.dailyMovement{padding:7px 8px;column-gap:6px}
+}
+@media(max-width:350px){
+  #dailyHome #heroAccounts{grid-template-columns:1fr}
+}
+#dailyToday>.dailyMovement>.txMain>strong,
+#dailyToday>.dailyMovement .txEnd>.amount{align-self:start;line-height:1.45}
+#dashboardPage #dailyHome>.scrollDock:has(>.dailyHero){padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
+#dailyHome .dailyAccountsHead>a{text-decoration:none}
