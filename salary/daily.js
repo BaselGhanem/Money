@@ -1,5 +1,22 @@
 (()=>{`use strict`;
-const home=document.getElementById(`dashboardPage`),insights=document.createElement(`details`);insights.className=`dailyInsights`;insights.innerHTML=`<summary>التحليلات والالتزامات وإدارة حساباتك</summary><div></div>`;[...home.children].filter(node=>node.id!==`dailyHome`).forEach(node=>insights.lastElementChild.append(node));home.append(insights);
+const home=document.getElementById(`dashboardPage`);
+const section=document.getElementById(`dailyInsights`);
+if(section){
+  section.querySelector(`.insightsJump`)?.addEventListener(`click`,event=>{
+    const link=event.target.closest(`a[href^="#"]`);
+    if(!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const destination=document.getElementById(link.hash.slice(1));
+    if(!destination||!section.contains(destination))return;
+    event.preventDefault();
+    destination.focus({preventScroll:true});
+    destination.scrollIntoView({block:`start`,behavior:`instant`});
+  });
+}else{
+  const insights=document.createElement(`details`);insights.className=`dailyInsights`;
+  insights.innerHTML=`<summary>التحليلات والالتزامات وإدارة حساباتك</summary><div></div>`;
+  [...home.children].filter(node=>node.id!==`dailyHome`).forEach(node=>insights.lastElementChild.append(node));
+  home.append(insights);
+}
 const form=document.getElementById(`transactionForm`);
 // Only adapt legacy editors; the current editor owns its layout and details.
 if(form&&!form.classList.contains(`te-editor`)&&!form.querySelector(`#transactionDetails`)){

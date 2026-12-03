@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="dark-contrast.css?v=20261127-dark-contrast-system-1">
 <link rel="stylesheet" href="account-access.css?v=20261129-username-1">
 <link rel="stylesheet" href="daily-home.css?v=20261203-editorial-1">
+<link rel="stylesheet" href="daily-insights.css?v=20261203-insights-1">
 
 <style id="transactionBentoStyles">
 /* Focused entry workspace: a quiet primary column and compact context column. */
@@ -96,30 +97,47 @@
 <header class="topbar"><div class="greeting"><h1 id="welcomeTitle">مساء الخير، باسل</h1><p id="welcomeSubtitle">سجل يومك المالي بسهولة.</p></div><div class="topActions"><label class="salaryCycleGlobal"><select id="salaryCycleSelect" aria-label="اختيار الراتب"><option value="all">كل الفترات</option></select></label><button id="privacyBtn" class="circleBtn" type="button" title="إخفاء الأرصدة" aria-label="إخفاء أو إظهار الأرصدة"><svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="quickThemeBtn" class="circleBtn" type="button" title="تغيير المظهر" aria-label="تغيير المظهر"><svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></svg></button></div></header>
 <section id="plannerPage" class="page" aria-label="جلسة ترتيب الراتب"></section>
 <section id="dashboardPage" class="page active"><div id="dailyHome"><article class="panel dailyHero" aria-label="ملخص الرصيد"><div class="dailyBalancePrimary"><span>رصيدك الفعلي اليوم</span><strong id="dailyBalance" class="moneyValue"><bdi id="dailyBalanceNumber"></bdi> <small id="dailyBalanceCurrency" class="dailyCurrency"></small></strong><small>الحركات المنفذة حتى اليوم</small></div><div class="dailyForecast"><span id="dailyForecastLabel">المتبقي بعد التزامات الدورة</span><bdi id="dailyForecastValue" class="moneyValue" aria-labelledby="dailyForecastLabel">—</bdi><small id="dailyForecastScope"></small></div><button id="dailyAdd" class="btn primary" type="button">أضف حركة</button></article><a class="panel dailyFollowUp" id="dailyFollowUp" href="?page=pending" data-go="pending"><span><strong>عليك متابعة</strong><small id="dailyFollowUpScope"></small></span><bdi id="dailyFollowUpCount" class="dailyFollowUpCount" aria-live="polite">—</bdi></a><div class="dailyWorkspace"><div class="dailyTools"><section class="dailyAccountsSection" aria-labelledby="dailyAccountsHeading"><div class="sectionHead dailyAccountsHead"><h2 id="dailyAccountsHeading">حساباتك</h2><a class="btn ghost small" href="?page=accounts" data-go="accounts">إدارة الحسابات</a></div><div id="heroAccounts" class="heroAccounts" aria-label="أرصدة حساباتك الحالية"></div></section><section class="dailyShortcutsSection" aria-labelledby="dailyShortcutsHeading"><div class="sectionHead"><h2 id="dailyShortcutsHeading">اختصاراتك</h2><button id="manageShortcuts" class="btn ghost small" type="button">تخصيص</button></div><div id="dailyShortcuts" class="dailyShortcuts"></div></section><div id="dailyUndo" class="panel hidden"><span>تم حفظ الحركة</span><button id="undoDailySave" class="btn ghost small" type="button">تراجع</button></div></div><section class="dailyMovementsSection" aria-labelledby="dailyMovementsHeading"><div class="sectionHead"><h2 id="dailyMovementsHeading">آخر الحركات</h2><a href="?page=transactions" data-go="transactions" class="btn ghost small">كل الحركات</a></div><div id="dailyToday" class="txList"></div></section></div></div>
-  <div id="starterTemplates" class="panel setupNotice hidden"><div><h2>ابدأ ببياناتك</h2><p>الحساب الجديد فارغ. يمكنك إضافة 16 حركة مقترحة للمراجعة، بتاريخ تختاره أنت؛ لن تُحسب كمنفذة.</p></div><label>تاريخ الحركات المقترحة <input id="templateDate" type="date" required></label><div class="setupActions"><button id="addTemplatesBtn" class="btn primary" type="button">إضافة الحركات المقترحة</button><button id="dismissTemplatesBtn" class="btn ghost" type="button">ابدأ فارغا</button></div></div><div id="undatedNotice" class="panel setupNotice hidden"><div><h2>حركات تحتاج تاريخا</h2><p>هناك <strong id="undatedCount">0</strong> حركة قديمة بلا تاريخ. اختر تواريخها من إدارة التواريخ؛ لن يُفترض تاريخ لها تلقائيا.</p></div><button id="reviewUndatedBtn" class="btn ghost" type="button">مراجعة الحركات</button></div><div class="heroGrid">
-    <article class="balanceHero">
-      <div class="heroTop"><div><span class="eyebrow">Monthly position</span><h2 id="heroMonth">هذا الشهر</h2></div><span class="liveBadge"><i></i> LIVE</span></div>
-      <div class="balanceNumber"><span>الصافي الفعلي لهذا الشهر</span><strong id="heroBalance" class="moneyValue">0.00 د.أ</strong><small>الدخل المنفذ ناقص المصاريف المنفذة</small></div>
-      <div class="projectionSummary"><div><span>الصافي المتوقع بعد تنفيذ المخطط</span><strong id="projectedBalance" class="moneyValue">0.00 د.أ</strong></div><div><span>دخل لم يتم</span><strong id="pendingIncome" class="moneyValue">0.00 د.أ</strong></div><div><span>مصاريف لم تتم</span><strong id="pendingExpense" class="moneyValue">0.00 د.أ</strong></div></div><div class="flowTrack" aria-hidden="true"><div id="spendProgress" class="flowFill"></div></div>
-      <div class="heroFooter"><div class="heroPill"><span>نسبة الصرف</span><strong id="spendRate">0%</strong></div><div class="heroPill"><span>عدد الحركات</span><strong id="movementCount">0</strong></div></div>
-    </article>
-    <div class="quickColumn">
-      <article class="quickCard liquidity"><span>إجمالي السيولة</span><strong id="liquidityTotal" class="moneyValue">0.00</strong><small>الرصيد الفعلي للحسابات النشطة</small></article>
-      <div class="quickPair"><article class="quickCard income"><span>الدخل المنفذ</span><strong id="incomeTotal" class="moneyValue">0.00</strong><small>هذا الشهر</small></article><article class="quickCard expense"><span>المصاريف المنفذة</span><strong id="expenseTotal" class="moneyValue">0.00</strong><small>هذا الشهر</small></article></div>
+  <div id="starterTemplates" class="panel setupNotice hidden"><div><h2>ابدأ ببياناتك</h2><p>الحساب الجديد فارغ. يمكنك إضافة 16 حركة مقترحة للمراجعة، بتاريخ تختاره أنت؛ لن تُحسب كمنفذة.</p></div><label>تاريخ الحركات المقترحة <input id="templateDate" type="date" required></label><div class="setupActions"><button id="addTemplatesBtn" class="btn primary" type="button">إضافة الحركات المقترحة</button><button id="dismissTemplatesBtn" class="btn ghost" type="button">ابدأ فارغا</button></div></div><div id="undatedNotice" class="panel setupNotice hidden"><div><h2>حركات تحتاج تاريخا</h2><p>هناك <strong id="undatedCount">0</strong> حركة قديمة بلا تاريخ. اختر تواريخها من إدارة التواريخ؛ لن يُفترض تاريخ لها تلقائيا.</p></div><button id="reviewUndatedBtn" class="btn ghost" type="button">مراجعة الحركات</button></div>
+  <details id="dailyInsights" class="dailyInsights">
+   <summary>
+    <span class="insightsSummaryIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 18V9m7 9V5m7 13v-6"/></svg></span>
+    <span class="insightsSummaryText"><strong>التحليلات والالتزامات وإدارة حساباتك</strong><small>ملخص الفترة، الاستحقاقات، وتفاصيل حساباتك</small></span>
+    <span class="insightsChevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+   </summary>
+   <div class="insightsBody">
+    <nav class="insightsJump" aria-label="أقسام التحليلات">
+     <a href="#insightsOverview">ملخص الفترة</a><a href="#insightsCommitments">الالتزامات</a><a href="#insightsSpending">توزيع الصرف</a><a href="#insightsAccounts">الحسابات</a><a href="#insightsMovements">الحركات</a>
+    </nav>
+    <section id="insightsOverview" class="insightsSection" data-insights-section tabindex="-1" aria-labelledby="insightsOverviewTitle">
+     <div class="insightsHead"><div><h3 id="insightsOverviewTitle" class="insightsSectionTitle">ملخص الفترة</h3><p>الصافي من الدخل والمصاريف؛ السيولة تعرض أرصدة الحسابات.</p></div><span id="heroMonth" class="insightsTag">الفترة الحالية</span></div>
+     <div class="insightsOverviewGrid">
+      <article class="insightsNet"><div class="insightsNetPrimary"><span>الصافي الفعلي للفترة</span><strong id="heroBalance" class="moneyValue">0.00 د.أ</strong><small>الدخل المنفذ ناقص المصاريف المنفذة</small></div>
+       <div class="insightsNetProjection"><span>الصافي المتوقع بعد المخطط</span><strong id="projectedBalance" class="moneyValue">0.00 د.أ</strong><div class="insightsPending"><span>دخل معلق <b id="pendingIncome" class="moneyValue">0.00 د.أ</b></span><span>مصروف معلق <b id="pendingExpense" class="moneyValue">0.00 د.أ</b></span></div></div>
+      </article>
+      <dl class="insightsKpis"><div><dt>سيولة الحسابات النشطة</dt><dd id="liquidityTotal" class="moneyValue">0.00 د.أ</dd></div><div><dt>الدخل المنفذ</dt><dd id="incomeTotal" class="moneyValue">0.00 د.أ</dd></div><div><dt>المصاريف المنفذة</dt><dd id="expenseTotal" class="moneyValue">0.00 د.أ</dd></div></dl>
+     </div>
+     <div class="insightsFoot"><div class="insightsProgress"><span>المصاريف من الدخل <b id="spendRate">0%</b></span><div class="flowTrack" aria-hidden="true"><div id="spendProgress" class="flowFill"></div></div></div><div class="insightsMoveCount"><strong id="movementCount">0</strong><span>حركة بالفترة</span></div></div>
+     <div id="budgetNotice" class="undatedNotice hidden" role="status"></div>
+    </section>
+    <div class="insightsPair">
+     <section id="insightsCommitments" class="insightsSection" data-insights-section tabindex="-1" aria-labelledby="insightsCommitmentsTitle">
+      <div class="insightsHead"><div><h3 id="insightsCommitmentsTitle" class="insightsSectionTitle">الالتزامات المتكررة</h3><p>المبالغ غير المنفذة ضمن الفترة المختارة.</p></div><strong id="commitmentsTotal" class="moneyValue insightsHeadlineAmount">0.00 د.أ</strong></div>
+      <div id="upcomingList" class="commitmentList"></div><a href="?page=obligations" data-go="obligations" class="insightsAction">عرض كل الالتزامات <span aria-hidden="true">←</span></a>
+     </section>
+     <section id="insightsSpending" class="insightsSection" data-insights-section tabindex="-1" aria-labelledby="insightsSpendingTitle">
+      <div class="insightsHead"><div><h3 id="insightsSpendingTitle" class="insightsSectionTitle">أين يذهب الصرف؟</h3><p>أكبر التصنيفات حسب المصروف المنفذ.</p></div><span id="categoryCount" class="insightsTag">0 تصنيف</span></div>
+      <div id="categoryBreakdown" class="categoryBreakdown"></div><a href="?page=categories" data-go="categories" class="insightsAction">عرض التصنيفات <span aria-hidden="true">←</span></a>
+     </section>
     </div>
-  </div>
-  <div id="budgetNotice" class="undatedNotice hidden" role="status"></div><div class="decisionGrid">
-    <article class="panel commitmentsPanel">
-      <div class="miniSectionHead"><div><span class="eyebrow">Commitments</span><h3>التزامات الشهر</h3></div><strong id="commitmentsTotal" class="moneyValue">0.00 د.أ</strong></div>
-      <div id="upcomingList" class="commitmentList"></div>
-    </article>
-    <article class="panel categoryPanel">
-      <div class="miniSectionHead"><div><span class="eyebrow">Spending map</span><h3>أين يذهب الصرف؟</h3></div><span id="categoryCount" class="softBadge">0 تصنيف</span></div>
-      <div id="categoryBreakdown" class="categoryBreakdown"></div>
-    </article>
-  </div>
-  <div class="sectionHead"><div><span class="eyebrow">Accounts</span><h2>حساباتك</h2><p>تظهر هنا حسابات الشهر التي عليها حركات. بقية الحسابات متاحة عند إضافة حركة أو من إدارة الحسابات.</p></div><button id="dashboardAddAccount" class="btn ghost small" type="button">+ حساب جديد</button></div><div id="dashboardAccounts" class="accounts"></div>
-  <div class="sectionHead"><div><span class="eyebrow">Recent activity</span><h2>آخر الحركات</h2></div><a class="btn ghost small" href="?page=transactions" data-go="transactions">عرض الكل</a></div><div class="panel"><div id="recentList" class="txList"></div></div>
+    <section id="insightsAccounts" class="insightsSection" data-insights-section tabindex="-1" aria-labelledby="insightsAccountsTitle">
+     <div class="insightsHead"><div><h3 id="insightsAccountsTitle" class="insightsSectionTitle">حسابات الفترة</h3><p>الحسابات التي عليها حركات خلال الفترة المختارة.</p></div><button id="dashboardAddAccount" class="insightsAction" type="button">+ حساب جديد</button></div>
+     <div id="dashboardAccounts" class="accounts"></div><a href="?page=accounts" data-go="accounts" class="insightsAction">إدارة كل الحسابات <span aria-hidden="true">←</span></a>
+    </section>
+    <section id="insightsMovements" class="insightsSection" data-insights-section tabindex="-1" aria-labelledby="insightsMovementsTitle">
+     <div class="insightsHead"><div><h3 id="insightsMovementsTitle" class="insightsSectionTitle">آخر حركات الفترة</h3><p>الحركات ضمن الفترة المختارة، مع حالتها وتفاصيلها.</p></div><a href="?page=transactions" data-go="transactions" class="insightsAction">عرض الكل <span aria-hidden="true">←</span></a></div><div id="recentList" class="txList"></div>
+    </section>
+   </div>
+  </details>
 </section>
 <section id="salaryJourneyPage" class="page"><div class="sectionHead"><div><span class="eyebrow">SALARY JOURNEY</span><h1>رحلة الراتب</h1><p>من لحظة نزول الراتب إلى آخر دينار متاح للصرف.</p></div></div><nav class="cycleViews" aria-label="عرض دورة الراتب"><a class="cycleViewLink" href="?page=financialStory" data-go="financialStory">ملخص وأرشيف</a><a class="cycleViewLink" href="?page=salaryJourney" data-go="salaryJourney" aria-current="page">تحليل ومطابقة</a></nav><div id="salaryJourneyContent"></div></section><section id="financialStoryPage" class="page"><div class="sectionHead"><div><span class="eyebrow">FINANCIAL STORY</span><h1>قصة دورة الراتب</h1><p>رحلة مصاريك من رصيد ما قبل الراتب الى نهاية الدورة، وارشيف قابل للمراجعة</p></div></div><nav class="cycleViews" aria-label="عرض دورة الراتب"><a class="cycleViewLink" href="?page=financialStory" data-go="financialStory" aria-current="page">ملخص وأرشيف</a><a class="cycleViewLink" href="?page=salaryJourney" data-go="salaryJourney">تحليل ومطابقة</a></nav><div id="financialStoryContent" aria-live="polite"></div></section><div id="fsPolicyPanel" hidden role="dialog" aria-modal="true" aria-label="اعدادات التزام متكرر"></div>
 <section id="obligationsPage" class="page"><div class="sectionHead"><div><span class="eyebrow">دفعة بخطوة</span><h1>التزاماتي</h1><p>تابع استحقاقاتك ودفعاتك ضمن دورة الراتب المختارة.</p></div><button class="btn primary" type="button" id="addObligationBtn">+ التزام جديد</button></div><div id="obligationMetrics" class="categoryMetrics"></div><div class="panel"><div class="toolbar"><input id="obligationSearch" type="search" placeholder="ابحث عن التزام أو حساب" aria-label="بحث في الالتزامات"><select id="obligationStatus" aria-label="حالة الالتزام"><option value="all">كل الالتزامات</option><option value="pending">متبقي للسداد</option><option value="completed">مسددة بالكامل</option></select></div><div id="obligationList" class="txList"></div></div></section>
@@ -181,7 +199,7 @@
 <script src="account-access.js?v=20261129-username-1"></script>
 <script src="bootstrap-v2.js?v=20261203-editorial-1"></script>
 <script src="v4.js?v=20261128-filter-collapse-1"></script>
-<script src="daily.js?v=20261130-editor-layout-fix-1"></script>
+<script src="daily.js?v=20261203-insights-1"></script>
 <script src="ease.js?v=20261127-premium-entry-1"></script>
 <script src="design.js?v=20261127-dark-contrast-system-1"></script>
 <script src="scroll-dock.js?v=20261130-pending-story-1"></script>
