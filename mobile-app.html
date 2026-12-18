@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e1216">
+<title>تنزيل MoneywithBasel</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#153133,#0e1216 65%);color:#f5fbfb;font-family:Almarai,system-ui,sans-serif}main{width:min(100%,29rem);padding:28px;background:#171d23;border:1px solid #2d474b;border-radius:24px}small{display:block;color:#9de8e8;letter-spacing:.09em;font-weight:700}h1{font-size:clamp(1.5rem,6vw,2rem);margin:16px 0 10px}p{line-height:1.8;color:#c6d3d7}a{display:block;text-align:center;border-radius:12px;padding:14px;margin-top:14px;font-weight:700;text-decoration:none;background:#9de8e8;color:#0e1216}a.secondary{background:transparent;border:1px solid #456269;color:#ccf4f4}a:focus-visible{outline:3px solid white;outline-offset:3px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <small dir="ltr">MONEYWITHBASEL</small>
+  <h1>تطبيق MoneywithBasel</h1>
+  <div id="android">
+    <p>اذا ما بدا التنزيل تلقائيا، اكبس الزر. بعد التنزيل، افتح الملف وثبت التطبيق.</p>
+    <a id="apk" href="./downloads/1.1.0/MoneywithBasel.apk" download="MoneywithBasel.apk">تنزيل APK مباشرة</a>
+    <a class="secondary" href="moneywithbasel://open">افتح التطبيق المثبت</a>
+  </div>
+  <p id="ios" hidden>ملف APK مخصص لاندرويد وما بيتثبت على ايفون. نسخة الويب متاحة على الكمبيوتر.</p>
+</main>
+<script>
+(() => {
+  const ua = navigator.userAgent || "";
+  const isAndroid = /Android/i.test(ua) || navigator.userAgentData?.platform === "Android";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (isIOS && !isAndroid) {
+    document.getElementById("android").hidden = true;
+    document.getElementById("ios").hidden = false;
+    return;
+  }
+  if (!isAndroid) return;
+  try {
+    if (sessionStorage.getItem("money-apk-download-1.1.0")) return;
+    sessionStorage.setItem("money-apk-download-1.1.0", "1");
+  } catch (_) { /* A blocked storage policy must not remove the download button. */ }
+  document.getElementById("apk").click();
+})();
+</script>
+</body>
+</html>
