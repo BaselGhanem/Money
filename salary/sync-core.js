@@ -33,7 +33,17 @@ function unpack(state){
  return {root,movements,months};
 }
 function entries(state){return Object.values(state?.months||{}).flatMap(data=>data.items||[])}
-function validateAndRecompute(state){
+function completedPayments(items){
+ const groups=new Map();
+ for(const item of items)if(item.obligationId&&item.completed===true){
+  if(!groups.has(item.obligationId))groups.set(item.obligationId,new Map());
+  groups.get(item.obligationId).set(item.id,item);
+ }
+ return groups;
+}
+function validateAndRecompute(state,previous){
+ const oldItems=entries(previous),oldParents=new Map(oldItems.map(item=>[item.id,item]));
+ const oldPayments=completedPayments(oldItems),currentPayments=completedPayments(entries(state));
  const items=entries(state),byId=new Map(items.map(item=>[item.id,item])),paid=new Map(),occurrences=new Map();
  for(const data of Object.values(state?.months||{}))for(const transfer of data.transfers||[]){
   if(!Number.isFinite(Number(transfer.amount))||Number(transfer.amount)<=0||!transfer.from||!transfer.to||transfer.from===transfer.to||!Object.hasOwn(state.accounts||{},transfer.from)||!Object.hasOwn(state.accounts||{},transfer.to))throw new SyncConflict(`invalid transfer amount or accounts`);
@@ -43,7 +53,13 @@ function validateAndRecompute(state){
   if(item.recurrenceId&&item.recurrenceMonth&&!item.obligationId){const key=`${item.recurrenceId}:${item.recurrenceMonth}`;if(occurrences.has(key))throw new SyncConflict(`duplicate recurrence occurrence`);occurrences.set(key,item.id)}
  }
  for(const item of items){
-  if(item.obligationTotal!==undefined){const total=Number(item.obligationTotal),sum=Math.round((paid.get(item.id)||0)*100)/100;if(!Number.isFinite(total)||total<0||sum>total+.005)throw new SyncConflict(`payments exceed obligation total`);if(!(typeof window!==`undefined`&&window.FinancialStory?.isLocked(state,item))){item.amount=Math.round((total-sum)*100)/100;item.completed=item.amount<.005}}
+  if(item.obligationTotal!==undefined){const total=Number(item.obligationTotal),sum=Math.round((paid.get(item.id)||0)*100)/100;if(!Number.isFinite(total)||total<0)throw new SyncConflict(`invalid obligation total`);
+    if(sum>total+.005){
+     const payments=currentPayments.get(item.id),prior=oldPayments.get(item.id);
+     const preserved=Number(oldParents.get(item.id)?.obligationTotal)===total&&prior&&[...payments].every(([id,p])=>prior.has(id)&&Number(p.amount)<=Number(prior.get(id).amount));
+     const approved=[...payments.values()].some(p=>{const a=p.overageApproval;return a?.paymentId===p.id&&a.obligationId===item.id&&a.paymentAmount===Number(p.amount)&&a.plannedTotal===total&&Number.isFinite(a.approvedTotal)&&sum<=a.approvedTotal+.005});
+     if(!approved&&!preserved)throw new SyncConflict(`payments exceed obligation total`);
+    }if(!(typeof window!==`undefined`&&window.FinancialStory?.isLocked(state,item))){item.amount=Math.max(0,Math.round((total-sum)*100)/100);item.completed=item.amount<.005}}
   else if(!Number.isFinite(Number(item.amount))||([`income`,`expense`].includes(item.type)&&Number(item.amount)<0))throw new SyncConflict(`invalid movement amount`);
  }
  return state;
@@ -61,7 +77,7 @@ function merge(base,local,remote){
  const result={...combined.root,activeMonth:local?.activeMonth||remote?.activeMonth,months:{}};
  for(const [month,data] of Object.entries(combined.months))result.months[month]={...data,items:[],transfers:[]};
  for(const {month,kind,record} of Object.values(combined.movements)){result.months[month]||={items:[],transfers:[]};result.months[month][kind].push(record)}
- protectPayments(base,result);return validateAndRecompute(result);
+ protectPayments(base,result);return validateAndRecompute(result,base);
 }
 function financialEqual(a,b){return equal(unpack(a),unpack(b))}
 function hasMovements(state){return Object.values(state?.months||{}).some(data=>data.items?.length||data.transfers?.length)}

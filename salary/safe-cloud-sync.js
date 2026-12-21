@@ -9,7 +9,7 @@ const read=()=>parse(localStorage.getItem(KEY));
 const OWNER=`money.salary.local-owner.v1`,ACCOUNT_CACHE=`money.salary.account-cache.v1`;
 let accountTransition=null,protectUnknownBaseline=false;
 const clientId=crypto.randomUUID?.()||`salary_${Date.now()}_${Math.random()}`;
-let user=null,db=null,auth=null,unsubscribe=null,ready=false,writing=false,again=false,timer=null,base=null,blocked=false,remoteConflict=null,view=core.copy(read()),generation=0,deferred=false,serverEpoch=null;
+let user=null,db=null,auth=null,unsubscribe=null,ready=false,writing=false,again=false,timer=null,base=null,blocked=false,remoteConflict=null,view=core.copy(read()),generation=0,deferred=false,serverEpoch=null,retryTimer=null,retryAttempts=0,restartListener=false;
 let resolveInitialAuth;
 const initialAuth=new Promise(resolve=>{resolveInitialAuth=resolve});
 let status={mode:`offline`,label:`محفوظ على الجهاز · السحابة غير مربوطة`};
@@ -21,7 +21,7 @@ function cloudGate(){
  const cover=document.getElementById(`salaryCloudGate`);
  if(cover)cover.remove();
 }
-function setStatus(mode,label){status={mode,label};const pill=document.getElementById(`moneyCloudPill`);if(pill){pill.dataset.mode=mode;pill.querySelector(`[data-cloud-label]`).textContent=label;pill.style.display=mode===`online`?`none`:``}cloudGate()}
+function setStatus(mode,label){if(mode===`online`){retryAttempts=0;clearTimeout(retryTimer);retryTimer=null}status={mode,label};const pill=document.getElementById(`moneyCloudPill`);if(pill){pill.dataset.mode=mode;pill.querySelector(`[data-cloud-label]`).textContent=label;pill.style.display=mode===`online`?`none`:``}cloudGate()}
 function checkpoint(reason,payload){
  if(!payload)return;
  const snapshots=parse(localStorage.getItem(RECOVERY))||[];
@@ -92,10 +92,21 @@ function apply(payload){
  const old=read();if(!core.equal(old,payload))checkpoint(`before-cloud-apply`,old);
  nativeSet.call(localStorage,KEY,JSON.stringify(payload));persistBase();if(formOpen()){deferred=true;return}view=core.copy(payload);publishToApp(payload);
 }
-function handleError(error){
+function handleError(error,listenerFailed=false){
+ if(listenerFailed)restartListener=true;
  if(error instanceof core.SyncConflict){conflict(error,remoteConflict);return}
  setStatus(`error`,`محفوظ على الجهاز · لم يتاكد الحفظ السحابي`);
  console.warn(`Salary synchronization unavailable:`,error.code||error.name||`error`);
+ const code=String(error.code||``).split(`/`).pop();
+ if(!user||blocked||retryTimer||retryAttempts>=4||![`unavailable`,`deadline-exceeded`].includes(code))return;
+ const attemptGeneration=generation,wait=1500*(2**retryAttempts++);
+ retryTimer=setTimeout(()=>{
+  retryTimer=null;
+  if(attemptGeneration!==generation||blocked||!user)return;
+  if(!ready){initialize().then(()=>{restartListener=false;listen()}).catch(handleError);return}
+  if(restartListener){restartListener=false;listen()}
+  schedule();
+ },wait);
 }
 function formOpen(){return !!document.querySelector(`.modal:not(.hidden)`)}
 async function flush(){
@@ -146,7 +157,7 @@ Storage.prototype.setItem=function(key,value){
  if(view&&stored&&!core.equal(view,stored)){
   try{result=core.merge(view,next,stored)}catch(error){conflict(error,stored);throw error}
  }
- if(view)core.merge(view,result,result); // Validate links, totals, and payment deletions.
+ core.merge(stored||view,result,result); // Validate financial integrity before replacing local data.
  if(stored?.months&&window.FinancialStory?.validateLockedChanges&&!window.FinancialStory.validateLockedChanges(stored,result))throw new core.SyncConflict(`closed salary cycle modification`);
  const raw=JSON.stringify(result);
  nativeSet.call(this,key,raw);view=core.copy(result);
@@ -217,12 +228,12 @@ function listen(){
    return;
   }
   schedule();
- },handleError);
+ },error=>handleError(error,true));
 }
 function resume(){if(formOpen())return;if(deferred){deferred=false;try{const current=read();if(view)core.merge(view,view,current);publishToApp(current)}catch(error){conflict(error,read())}}if(again&&!writing){again=false;schedule()}}
 window.addEventListener(`salary:render`,resume);
 document.addEventListener(`click`,()=>queueMicrotask(resume));
-window.addEventListener(`online`,()=>{if(user&&!blocked){if(ready)schedule();else initialize().then(listen).catch(handleError)}});
+window.addEventListener(`online`,()=>{if(user&&!blocked){retryAttempts=0;clearTimeout(retryTimer);retryTimer=null;if(ready){if(restartListener){restartListener=false;listen()}schedule()}else initialize().then(listen).catch(handleError)}});
 window.addEventListener(`pagehide`,()=>{if(user&&ready&&!blocked)flush()});
 window.salarySync={
  getStatus:()=>({...status}),
@@ -298,7 +309,7 @@ window.salarySync={
 };
 ensureUi();
 if(!window.firebase){setStatus(`offline`,`محفوظ على الجهاز · المزامنة غير متاحة`);return}
-const app=firebase.apps.length?firebase.app():firebase.initializeApp(config);auth=firebase.auth(app);db=firebase.firestore(app);
+const app=firebase.apps.length?firebase.app():firebase.initializeApp(config);auth=firebase.auth(app);db=firebase.firestore(app);db.settings?.({experimentalAutoDetectLongPolling:true,experimentalLongPollingOptions:{timeoutSeconds:20}});
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(handleError);
 auth.onAuthStateChanged(async current=>{
  if(accountTransition)return;
@@ -317,7 +328,7 @@ function emptyAccount(username){
  return {activeMonth:month,settings:{siteName:`فلوسي`,subtitle:`Financial OS`,userName:username||``,currency:`د.أ`,theme:`dark`,accent:`#099999`,motion:true,privacy:false,defaultAccount:``,budget:0,templatesDismissed:true},accounts:{},months:{[month]:{items:[],transfers:[]}},categories:[],recurrences:[],paymentAudit:{}};
 }
 async function adoptAccount(current,options={}){
- generation++;clearTimeout(timer);if(unsubscribe){unsubscribe();unsubscribe=null}
+ generation++;clearTimeout(timer);clearTimeout(retryTimer);retryTimer=null;retryAttempts=0;restartListener=false;if(unsubscribe){unsubscribe();unsubscribe=null}
  const previousUser=user,previousOwner=localStorage.getItem(OWNER);
  protectUnknownBaseline=Boolean(current&&(previousOwner===current.uid||localStorage.getItem(`${ACCOUNT_CACHE}.${current.uid}`)));
  ready=false;base=null;blocked=false;again=false;deferred=false;remoteConflict=null;serverEpoch=null;

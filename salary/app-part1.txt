@@ -110,8 +110,8 @@ function autoLinkExpense(payment,before=null){
 }
 function linkExpenseToParent(payment,parent,before=null,allowExcess=false){
  if(!canLinkExpense(payment,parent,allowExcess))return null;
- if(allowExcess&&!approveExcess(parent,n(payment.amount)))return null;
  const prior=before||{...payment};
+ if(allowExcess&&!approveExcess(parent,payment))return null;
  payment.obligationId=parent.id;
  payment.paymentMethod=roundMoney(n(payment.amount))>=obligationSummary(parent).remaining?`remaining`:`partial`;
  recordPaymentAudit(`edit`,payment,prior);
@@ -141,7 +141,15 @@ document.addEventListener(`click`,event=>{const button=event.target.closest(`[da
 function obligationSummary(x){const total=x.obligationTotal??n(x.amount),recorded=obligationPaid(x.id),paid=roundMoney(obligationPayments(x.id).filter(v=>v.item.completed===true&&!window.FinancialStory.isFutureMovement(v.item)).reduce((sum,v)=>sum+n(v.item.amount),0)),remaining=roundMoney(Math.max(0,total-paid));const planned=roundMoney(x.originalObligationTotal??total),variance=roundMoney(paid-planned);return {total,planned,paid,remaining,variance,available:roundMoney(Math.max(0,total-recorded)),futurePaid:roundMoney(Math.max(0,recorded-paid))}}
 function settlementLabel(v){return v.remaining>=.005?(v.paid>0?`مسدد جزئيا`:`غير مسدد`):v.variance>.005?`مسدد مع تجاوز المخطط`:v.variance<-.005?`مسدد بإغلاق الفرق`:`مسدد بالكامل`}
 function settlementVariance(v){return v.variance>.005?`تجاوز ${money(v.variance)}`:v.remaining<.005&&v.variance<-.005?`توفير ${money(-v.variance)}`:v.remaining<.005?`مطابق للمخطط`:``}
-function approveExcess(parent,additional,previous=0){const v=obligationSummary(parent),projected=roundMoney(obligationPaid(parent.id)-previous+additional),excess=roundMoney(projected-v.total);if(excess<.005)return true;if(v.futurePaid>.005){toast(`راجع الدفعات المستقبلية المحجوزة قبل تجاوز المخطط`);return false}const delta=roundMoney(projected-v.planned),comparison=delta>.005?`تجاوز المخطط ${money(delta)}`:delta<-.005?`توفير ${money(-delta)} من المخطط`:`مطابق للمخطط`;return confirm(`إجمالي الدفعات سيصبح ${money(projected)} · ${comparison}. هل تؤكد تسجيل المبلغ الفعلي دون تغيير المخطط الشهري؟`)}
+function approveExcess(parent,payment,previous=0){
+ const v=obligationSummary(parent),paymentAmount=Number(payment.amount),projected=roundMoney(obligationPaid(parent.id)-previous+paymentAmount);
+ if(projected-v.total<.005){delete payment.overageApproval;return true}
+ if(v.futurePaid>.005){toast(`راجع الدفعات المستقبلية المحجوزة قبل تجاوز المخطط`);return false}
+ const delta=roundMoney(projected-v.planned),comparison=delta>.005?`تجاوز المخطط ${money(delta)}`:delta<-.005?`توفير ${money(-delta)} من المخطط`:`مطابق للمخطط`;
+ if(!confirm(`إجمالي الدفعات سيصبح ${money(projected)} · ${comparison}. هل تؤكد تسجيل المبلغ الفعلي دون تغيير المخطط الشهري؟`))return false;
+ payment.overageApproval={paymentId:payment.id,obligationId:parent.id,paymentAmount,plannedTotal:Number(v.total),approvedTotal:projected};
+ return true;
+}
 function obligationDateContext(x){
  const payments=obligationPayments(x.id).map(v=>v.item).filter(p=>p.completed===true);
  const dated=payments.filter(p=>validDate(p.date)).sort(byMovement),last=dated[0];
@@ -300,7 +308,13 @@ function refreshFilters(group){if(group===`transactions`)txs();if(group===`repor
 function apply(){const t=st.settings.theme===`system`?(matchMedia(`(prefers-color-scheme: light)`).matches?`light`:`dark`):st.settings.theme;document.body.classList.toggle(`light`,t===`light`);document.body.classList.toggle(`no-motion`,!st.settings.motion);document.body.classList.toggle(`privacy`,!!st.settings.privacy);document.documentElement.style.setProperty(`--accent`,st.settings.accent);$(`brandName`).textContent=st.settings.siteName;$(`brandSubtitle`).textContent=st.settings.subtitle;$(`welcomeTitle`).textContent=`أهلًا، ${st.settings.userName}`;document.title=st.settings.siteName}
 function carryPending(){return window.FinancialStory?.carry(st,localToday())||false}
 
-function save(msg=``){const previous=JSON.parse(localStorage.getItem(S)||`null`);if(previous?.months&&!window.FinancialStory.validateLockedChanges(previous,st)){st=previous;apply();render();return toast(`الدورة مغلقة ولا يمكن تعديل حركاتها`)}localStorage.setItem(S,JSON.stringify(st));apply();render();if(msg)toast(msg)}
+function save(msg=``){
+ const previous=JSON.parse(localStorage.getItem(S)||`null`);
+ if(previous?.months&&!window.FinancialStory.validateLockedChanges(previous,st)){st=previous;apply();render(false);toast(`الدورة مغلقة ولا يمكن تعديل حركاتها`);return false}
+ try{localStorage.setItem(S,JSON.stringify(st))}
+ catch(error){if(previous?.months){st=previous;apply();render(false)}toast(error.name===`SyncConflict`?`لم تحفظ الحركة بسبب تعارض في الدفعات او الحركات. راجع رسالة المزامنة.`:`تعذر حفظ الحركة على الجهاز. لم نسجلها.`);return false}
+ apply();render();if(msg)toast(msg);return true;
+}
 function opts(){const o=acs().sort(([a],[b])=>Number(b===st.settings.lastAccount)-Number(a===st.settings.lastAccount)).map(([x])=>`<option value="${e(x)}">${e(accountLabel(x))}</option>`).join(``);[`transactionAccount`,`transferFrom`,`transferTo`,`settingDefaultAccount`].forEach(i=>{const z=$(i),v=z.value;z.innerHTML=o;if([...z.options].some(q=>q.value===v))z.value=v});[`txAccount`,`reportAccount`,`categoryAccount`].forEach(i=>{const z=$(i),v=z.value||`all`;z.innerHTML=`<option value="all">كل الحسابات</option>${Object.keys(st.accounts).map(x=>`<option value="${e(x)}">${e(accountLabel(x))}</option>`).join(``)}`;z.value=[...z.options].some(q=>q.value===v)?v:`all`})}
 const createdLabel=x=>x?new Date(x).toLocaleString(`ar-EG`,{dateStyle:`medium`,timeStyle:`short`}):`غير مسجل`,byMovement=(a,b)=>(movementStamp(b)||``).localeCompare(movementStamp(a)||``)||(b.createdAt||``).localeCompare(a.createdAt||``);
 const empty=t=>`<div class="empty">${e(t)}</div>`,card=(manager=false)=>{const data=cycleData();return Object.entries(st.accounts).filter(([account])=>manager?(showZeroAccounts||Math.abs(cycleBalance(account,false))>=.005):data.items.some(v=>v.account===account)||data.transfers.some(v=>v.from===account||v.to===account)).sort((a,b)=>a[1].order-b[1].order).map(([x,v])=>`<article class="accountCard" data-account-card="${e(x)}" ${manager?`data-edit-account="${e(x)}"`:``}><div class="accountTop"><div class="accountLogo">${e(v.symbol)}</div><span class="badge">${v.active!==false?`نشط`:`مؤرشف`}</span></div><h3>${e(x)}</h3><div class="bal moneyValue">${money(cycleBalance(x,false))}</div><div class="accountCompare"><span>الرصيد الفعلي في نهاية الفترة</span><span>المتوقع بعد المخطط <strong class="moneyValue">${money(cycleBalance(x,true))}</strong></span></div><div class="open"><span>الرصيد قبل بداية الدورة</span><strong class="moneyValue">${money(cycleOpeningBalance(x))}</strong></div></article>`).join(``)};

@@ -45,7 +45,7 @@ function syncHarness(s,initial,persisted={}){
  for(const [key,value] of Object.entries(persisted))context.localStorage.setItem(key,value);
  context.localStorage.setItem(`salary_manager_v2`,JSON.stringify(initial));
  vm.runInContext(fs.readFileSync(`salary/safe-cloud-sync.js`,`utf8`),context);
- return {context,get:()=>JSON.parse(context.localStorage.getItem(`salary_manager_v2`)),write:value=>context.localStorage.setItem(`salary_manager_v2`,JSON.stringify(value)),login:()=>authCallback(s.authUser),setForm:value=>{form=value},click:()=>listeners.get(`document:click`)?.(),status:()=>context.salarySync.getStatus(),async drain(){for(let iteration=0;iteration<20;iteration++){const work=[...timers.values()];timers.clear();for(const fn of work)await fn();await new Promise(resolve=>setImmediate(resolve));if(!timers.size)break}}};
+ return {context,get:()=>JSON.parse(context.localStorage.getItem(`salary_manager_v2`)),write:value=>context.localStorage.setItem(`salary_manager_v2`,JSON.stringify(value)),login:()=>authCallback(s.authUser),setForm:value=>{form=value},click:()=>listeners.get(`document:click`)?.(),status:()=>context.salarySync.getStatus(),async drain(limit=20){for(let iteration=0;iteration<limit;iteration++){const work=[...timers.values()];timers.clear();for(const fn of work)await fn();await new Promise(resolve=>setImmediate(resolve));if(!timers.size)break}}};
 }
 test(`adapter serializes Firestore transactions and retains both devices' payments`,async()=>{const initial=state(),s=server(initial),a=syncHarness(s,initial),b=syncHarness(s,initial);await a.login();await b.login();const one=a.get(),two=b.get();payment(one,`p1`,`service`,120);payment(two,`h1`,`oneoff`,150);a.write(one);b.write(two);await Promise.all([a.drain(),b.drain()]);await a.drain();await b.drain();assert.equal(all(s.data.payload).filter(x=>x.obligationId).length,2);assert.equal(all(a.get()).filter(x=>x.obligationId).length,2);assert.equal(all(b.get()).filter(x=>x.obligationId).length,2);assert.equal(a.status().mode,`online`);assert.equal(b.status().mode,`online`)});
 test(`adapter network failure keeps the local receipt and does not claim cloud success`,async()=>{const initial=state(),s=server(initial),h=syncHarness(s,initial);await h.login();s.fail=true;const next=h.get();payment(next,`p1`,`service`,120);h.write(next);await h.drain();assert.equal(all(h.get()).filter(x=>x.obligationId).length,1);assert.equal(all(s.data.payload).filter(x=>x.obligationId).length,0);assert.equal(h.status().mode,`error`);s.fail=false;h.context.salarySync.retry();await h.drain();assert.equal(all(s.data.payload).filter(x=>x.obligationId).length,1);assert.equal(h.status().mode,`online`)});
@@ -61,3 +61,48 @@ test('same-day pre-salary payment is locked; an after-salary payment can settle 
 
 test('future-dated completed obligation payment is refused without writing any receipt',()=>{const h=appHarness(state());h.prepare('service',120,'2099-12-31');h.submit();assert.equal(all(h.get()).filter(x=>x.obligationId).length,0);assert.match(h.notices.at(-1),/مستقبلي/);assert.equal(h.$('paymentSave').disabled,false)});
 test('legacy completed future payment is reserved but not counted as actually paid',()=>{const s=state();payment(s,'now','service',120,'2026-10-06');payment(s,'future','service',120,'2099-12-31');const h=appHarness(s);const summary=h.context.obligationSummary(h.context.findObligation('service').item);assert.equal(summary.paid,120);assert.equal(summary.remaining,120);assert.equal(summary.available,0);assert.equal(summary.futurePaid,120);h.prepare('service',1,'2026-10-20');h.submit();assert.equal(all(h.get()).filter(x=>x.obligationId).length,2)});
+
+test('confirmed overage from the actual payment form preserves the original plan in cloud and on reload',async()=>{
+ const initial=state(),form=appHarness(initial);form.context.confirm=()=>true;
+ form.prepare('service',260,'2026-10-06');form.submit();
+ const local=form.get(),p=all(local).find(x=>x.obligationId==='service');
+ assert.equal(p.amount,260);assert.equal(p.overageApproval.approvedTotal,260);
+ assert.equal(Object.values(local.paymentAudit)[0].after.overageApproval.paymentAmount,260);
+ const cloud=server(initial),device=syncHarness(cloud,initial);await device.login();device.write(local);await device.drain();
+ const saved=cloud.data.payload;assert.equal(all(saved).find(x=>x.id==='service').obligationTotal,240);
+ assert.equal(all(saved).find(x=>x.id==='service').amount,0);
+ assert.equal(all(saved).filter(x=>x.obligationId==='service').length,1);
+ const fresh=syncHarness(cloud,initial);await fresh.login();
+ assert.equal(all(fresh.get()).find(x=>x.obligationId==='service').amount,260);
+});
+
+test('cancelled overage stays out of the ledger and independent confirmed overages are not combined',()=>{
+ const initial=state(),form=appHarness(initial);form.context.confirm=()=>false;
+ form.prepare('service',260,'2026-10-06');form.submit();
+ assert.equal(all(form.get()).filter(x=>x.obligationId).length,0);
+ const a=clone(initial),b=clone(initial);
+ payment(a,'pay-a','service',260);payment(b,'pay-b','service',270);
+ for(const s of [a,b]){const p=all(s).at(-1);p.overageApproval={paymentId:p.id,obligationId:'service',paymentAmount:p.amount,plannedTotal:240,approvedTotal:p.amount};assert.doesNotThrow(()=>core.merge(initial,s,initial))}
+ assert.throws(()=>core.merge(initial,a,b),/exceed/);
+ const changed=clone(a);all(changed).at(-1).amount=261;assert.throws(()=>core.merge(a,changed,a),/exceed/);
+});
+
+test('existing overage stays intact through an unrelated edit without granting a new overpayment',()=>{
+ const initial=state();payment(initial,'legacy','service',260);
+ const next=clone(initial);next.settings.theme='light';const merged=core.merge(initial,next,initial);
+ assert.equal(all(merged).find(x=>x.id==='legacy').amount,260);
+ assert.equal(all(merged).find(x=>x.id==='service').obligationTotal,240);
+ payment(next,'new','service',1);assert.throws(()=>core.merge(initial,next,initial),/exceed/);
+});
+
+test('temporary connection failure retries a saved payment exactly once after recovery',async()=>{
+ const initial=state(),cloud=server(initial),h=syncHarness(cloud,initial);
+ await h.login();
+ const next=h.get();payment(next,'p-retry','service',120);cloud.fail=true;h.write(next);
+ await h.drain(1);
+ assert.equal(h.status().mode,'error');assert.equal(cloud.writes,0);
+ cloud.fail=false;
+ await h.drain();
+ assert.equal(h.status().mode,'online');assert.equal(cloud.writes,1);
+ assert.equal(all(cloud.data.payload).filter(p=>p.id==='p-retry').length,1);
+});
