@@ -51,10 +51,10 @@ function listen(){
   if(writing)return;
   const doc=snap.data();if(core.equal(base,doc.payload)&&epoch===(doc.restoreEpoch||`none`)){online();return}
   if(formOpen()){pendingRemote=doc;return}
-  try{accept(doc);online()}catch(error){fail(error)}
+  try{if(epoch===(doc.restoreEpoch||`none`))core.merge(base,base,doc.payload);accept(doc);online()}catch(error){fail(error)}
  },fail)
 }
-function resume(){if(!writing&&!formOpen()&&pendingRemote){const doc=pendingRemote;pendingRemote=null;try{accept(doc);online()}catch(error){fail(error)}}}
+function resume(){if(!writing&&!formOpen()&&pendingRemote){const doc=pendingRemote;pendingRemote=null;try{if(epoch===(doc.restoreEpoch||`none`))core.merge(base,base,doc.payload);accept(doc);online()}catch(error){fail(error)}}}
 for(const type of [`click`,`submit`,`change`])document.addEventListener(type,event=>{if(writing&&ready){event.preventDefault();event.stopImmediatePropagation()}},true);
 document.addEventListener(`click`,()=>queueMicrotask(resume));
 window.addEventListener(`salary:render`,resume);
