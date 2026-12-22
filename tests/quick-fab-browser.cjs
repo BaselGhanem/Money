@@ -1,4 +1,4 @@
-/* Local-only UI regression. The account event opens the app with empty fixture storage.
+/* Local-only UI regression. The account event opens the app with a synthetic in-memory cloud fixture.
    No live credentials, writes, or Firebase connection are used. */
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -16,6 +16,11 @@ const server=spawn('python',['-u','-m','http.server','8769','--bind','127.0.0.1'
    const failures=[];
    page.on('pageerror',e=>failures.push(e.message));
    await page.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
+   await page.route('**/safe-cloud-sync.js*',route=>route.fulfill({contentType:'application/javascript',body:`
+    (()=>{const month=new Date().toISOString().slice(0,7);
+    let data={activeMonth:month,settings:{theme:'dark',templatesDismissed:true},accounts:{Test:{opening:0,active:true,order:0},Other:{opening:0,active:true,order:1}},months:{[month]:{items:[],transfers:[]}},recurrences:[],paymentAudit:{}};
+    window.salarySync={read:()=>structuredClone(data),commit:async next=>{data=structuredClone(next);return structuredClone(data)},getStatus:()=>({mode:'online'}),isBusy:()=>false,isAuthenticated:()=>false,waitForInitialAuth:async()=>{},accountInfo:()=>({signedIn:false}),connect:async()=>{}}})();
+   ` }));
    await page.goto(base,{waitUntil:'domcontentloaded'});
    const main=page.locator('#fabToggle'),more=page.locator('#fabExpand'),menu=page.locator('#fabMenu');
    await page.waitForFunction(()=>window.SalaryPlannerBridge&&!document.getElementById('fabToggle').disabled);
@@ -27,7 +32,7 @@ const server=spawn('python',['-u','-m','http.server','8769','--bind','127.0.0.1'
    assert.equal(await main.isVisible(),false,'do not cover forms');
    await page.keyboard.press('Escape');await main.waitFor({state:'visible'});
    await more.click();await menu.waitFor({state:'visible'});
-   assert.equal(await page.locator('#fabMenu button').first().evaluate(el=>document.activeElement===el),true);
+   assert.equal(await page.locator('#fabActionList button').first().evaluate(el=>document.activeElement===el),true);
    const bounds=await menu.boundingBox();
    assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width+1&&bounds.y>=0);
    await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
@@ -48,12 +53,29 @@ const server=spawn('python',['-u','-m','http.server','8769','--bind','127.0.0.1'
    for(const route of ['dashboard','salaryJourney','financialStory','obligations','pending','transactions','accounts','dates','reports','categories','settings','planner']){
     await page.evaluate(p=>window.SalaryPlannerBridge.navigate(p),route);assert.equal(await menu.isVisible(),false);assert.equal(await main.isVisible(),true,route);
    }
+   await page.evaluate(()=>window.SalaryPlannerBridge.navigate('accounts'));
+   await main.click();await page.locator('#transferModal').waitFor({state:'visible'});await page.keyboard.press('Escape');
+   await page.evaluate(()=>window.SalaryPlannerBridge.navigate('obligations'));
+   await main.click();await page.locator('#fabPaymentChoices').waitFor({state:'visible'});await page.keyboard.press('Escape');
+   await page.evaluate(()=>window.SalaryPlannerBridge.navigate('dashboard'));
    await more.click();await menu.locator('[data-go=pending]').click();
    assert.equal(new URL(page.url()).searchParams.get('page'),'pending');assert.equal(await menu.isVisible(),false);
    if(width===390){
     await page.evaluate(()=>window.SalaryPlannerBridge.navigate('dashboard'));await more.tap();await menu.waitFor({state:'visible'});
     await page.screenshot({path:'/tmp/ratibi-fab-mobile.png'});
-    await page.keyboard.press('Escape');await main.tap();await page.locator('#transactionModal').waitFor({state:'visible'});
+    await page.keyboard.press('Escape');await main.tap();await page.locator('#transactionModal').waitFor({state:'visible'});await page.keyboard.press('Escape');
+    await more.tap();await page.locator('#fabSettings').tap();await page.locator('#fabCustomize').waitFor({state:'visible'});
+    await page.getByText('اختصارات حسب الصفحة',{exact:true}).click();
+    await page.getByText('حفظ التخصيص',{exact:true}).click();
+    await page.waitForFunction(()=>window.salarySync.read().settings.quickFab?.contextual===false);
+    await page.locator("#fabCustomize").waitFor({state:"hidden"});
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>!document.getElementById("quickFab").classList.contains("fab-compact"));
+    const grip=await page.locator('#fabMove').boundingBox();
+    await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);await page.mouse.down();await page.mouse.move(35,120,{steps:8});await page.mouse.up();
+    await page.waitForFunction(()=>window.salarySync.read().settings.quickFab?.position?.side==='left');
+    await more.click();await menu.waitFor({state:'visible'});const moved=await menu.boundingBox();assert.ok(moved.x>=0&&moved.y>=0&&moved.x+moved.width<=width+1);
+    await page.keyboard.press('Escape');
    }
    assert.deepEqual(failures,[]);
    console.log('PASS '+width+'px: signed-out, tap, hold, actions, focus, dismissal, all routes');
