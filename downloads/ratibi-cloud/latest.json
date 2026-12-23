@@ -1,0 +1,7 @@
+{
+  "package": "com.baselghanem.ratibi.cloud",
+  "versionName": "1.0.1",
+  "versionCode": 10001,
+  "sha256": "59cf157890243023b7a2a8d78000a5a67d459841ee08d6856b97d4482d800c6a",
+  "notes": "راتبي Cloud: البيانات المالية من السحابة فقط، بدون مقارنة النسخ المحلية."
+}

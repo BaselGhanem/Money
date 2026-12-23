@@ -15,9 +15,9 @@
   <small dir="ltr">RATIBI</small>
   <h1>تطبيق راتبي</h1>
   <div id="android">
-    <p>اذا ما بدا التنزيل تلقائيا، اكبس الزر. بعد التنزيل، افتح الملف وثبت التطبيق.</p>
-    <a id="apk" href="./downloads/ratibi/1.0.0/Ratibi.apk" download="Ratibi.apk">تنزيل APK مباشرة</a>
-    <a class="secondary" href="ratibi://open">افتح التطبيق المثبت</a>
+    <p>النسخة السحابية 1.0.1. ثبتها مرة واحدة بجانب التطبيق القديم، ثم سجل الدخول بحسابك الحالي. التحديثات القادمة من داخل التطبيق.</p>
+    <a id="apk" href="./downloads/ratibi-cloud/1.0.1/Ratibi.apk" download="Ratibi.apk">تنزيل APK مباشرة</a>
+    <a class="secondary" href="ratibicloud://open">افتح التطبيق المثبت</a>
   </div>
   <p id="ios" hidden>ملف APK مخصص لاندرويد وما بيتثبت على ايفون. نسخة الويب متاحة على الكمبيوتر.</p>
 </main>
@@ -33,8 +33,8 @@
   }
   if (!isAndroid) return;
   try {
-    if (sessionStorage.getItem("ratibi-apk-download-1.0.0")) return;
-    sessionStorage.setItem("ratibi-apk-download-1.0.0", "1");
+    if (sessionStorage.getItem("ratibi-cloud-apk-download-1.0.1")) return;
+    sessionStorage.setItem("ratibi-cloud-apk-download-1.0.1", "1");
   } catch (_) { /* A blocked storage policy must not remove the download button. */ }
   document.getElementById("apk").click();
 })();
