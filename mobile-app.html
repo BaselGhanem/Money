@@ -15,14 +15,14 @@
   <small dir="ltr">RATIBI</small>
   <h1>تطبيق راتبي</h1>
   <div id="android">
-    <p>النسخة السحابية 1.0.1. ثبتها مرة واحدة بجانب التطبيق القديم، ثم سجل الدخول بحسابك الحالي. التحديثات القادمة من داخل التطبيق.</p>
+    <p>النسخة السحابية. ثبتها مرة واحدة بجانب التطبيق القديم، ثم سجل الدخول بحسابك الحالي. التحديثات القادمة من داخل التطبيق.</p>
     <a id="apk" href="./downloads/ratibi-cloud/1.0.1/Ratibi.apk" download="Ratibi.apk">تنزيل APK مباشرة</a>
     <a class="secondary" href="ratibicloud://open">افتح التطبيق المثبت</a>
   </div>
   <p id="ios" hidden>ملف APK مخصص لاندرويد وما بيتثبت على ايفون. نسخة الويب متاحة على الكمبيوتر.</p>
 </main>
 <script>
-(() => {
+(async () => {
   const ua = navigator.userAgent || "";
   const isAndroid = /Android/i.test(ua) || navigator.userAgentData?.platform === "Android";
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -32,9 +32,20 @@
     return;
   }
   if (!isAndroid) return;
+  let version = "1.0.1";
   try {
-    if (sessionStorage.getItem("ratibi-cloud-apk-download-1.0.1")) return;
-    sessionStorage.setItem("ratibi-cloud-apk-download-1.0.1", "1");
+    const r = await fetch("./downloads/ratibi-cloud/latest.json", {cache:"no-store"});
+    if (r.ok) {
+      const m = await r.json();
+      if(m.package==="com.baselghanem.ratibi.cloud" && /^[0-9]+\.[0-9]+\.[0-9]+$/.test(m.versionName) && /^[a-fA-F0-9]{64}$/.test(m.sha256)) {
+        version=m.versionName;
+        document.getElementById("apk").href="./downloads/ratibi-cloud/"+version+"/Ratibi.apk";
+      }
+    }
+  } catch (_) { /* Keep the verified initial release as fallback. */ }
+  try {
+    if (sessionStorage.getItem("ratibi-cloud-apk-download-"+version)) return;
+    sessionStorage.setItem("ratibi-cloud-apk-download-"+version, "1");
   } catch (_) { /* A blocked storage policy must not remove the download button. */ }
   document.getElementById("apk").click();
 })();
