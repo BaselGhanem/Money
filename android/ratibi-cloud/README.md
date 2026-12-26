@@ -1,9 +1,10 @@
 # Ratibi Cloud Android
 Package: com.baselghanem.ratibi.cloud. This is a separate replacement for the
 legacy com.baselghanem.ratibi APK (old signing key unavailable).
-Version 1.0.1 / 10001. All financial data uses the authenticated cloud source;
+Version 1.0.2 / 10002. All financial data uses the authenticated cloud source;
 the embedded salary web app reads server state and requires confirmed saves.
 No legacy app data is imported. Do not change the cloud account or database.
+Web changes do not automatically replace embedded APK assets; publish a signed native update for each approved mobile release. The app checks once on launch and offers installation only when a newer signed release is available.
 For each update, refresh salary web assets from the verified Money main
 commit, strip the browser-to-APK redirect/PWA installation, retain the native
 update card, increment versionCode and versionName, and build using build.sh.

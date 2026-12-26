@@ -73,6 +73,7 @@ public final class MainActivity extends Activity {
    saveDownload(url,dataName(disposition,type),type);
   });
   if(state==null||web.restoreState(state)==null)web.loadUrl(HOME);
+  if(state==null)web.postDelayed(()->{if(!isFinishing()&&!isDestroyed())check(false);},1800);
  }
  private static boolean inside(Uri uri) {
   return uri!=null&&"https".equals(uri.getScheme())&&"baselghanem.github.io".equals(uri.getHost())&&uri.getUserInfo()==null&&(uri.getPort()==-1||uri.getPort()==443)&&uri.getPath()!=null&&uri.getPath().startsWith(PREFIX);
@@ -106,14 +107,15 @@ public final class MainActivity extends Activity {
   String js="(()=>{const h=(e)=>{if(e.data!=="+JSONObject.quote(token)+")return;window.removeEventListener('message',h);const port=e.ports[0];fetch("+JSONObject.quote(url)+").then(r=>r.blob()).then(b=>{if(b.size>16000000)throw Error();const f=new FileReader();f.onload=()=>port.postMessage(f.result);f.onerror=()=>port.postMessage('');f.readAsDataURL(b)}).catch(()=>port.postMessage(''))};window.addEventListener('message',h);return true;})()";
   web.evaluateJavascript(js,r->{if("true".equals(r))web.postWebMessage(new WebMessage(token,new WebMessagePort[]{ports[1]}),Uri.parse(ORIGIN));else ports[0].close();});
  }
- private void check(){
-  if(updating)return;updating=true;say("عم بفحص اذا في تحديث");
+ private void check(){check(true);}
+ private void check(boolean manual){
+  if(updating)return;updating=true;if(manual)say("عم بفحص اذا في تحديث");
   worker.execute(()->{try{
     Updater.Release r=updater.check();
     boolean newer=r.code>updater.installed();
-    runOnUiThread(()->{updating=false;if(!newer){say("انت على اخر اصدار");return;}
+    runOnUiThread(()->{updating=false;if(isFinishing()||isDestroyed())return;if(!newer){if(manual)say("انت على اخر اصدار");return;}
      new AlertDialog.Builder(this).setTitle("راتبي "+r.version).setMessage(r.notes).setNegativeButton("لاحقا",null).setPositiveButton("تنزيل",(d,w)->install(r)).show();});
-   }catch(Exception e){runOnUiThread(()->{updating=false;say("تعذر فحص التحديث. جرب مرة ثانية.");});}});
+   }catch(Exception e){runOnUiThread(()->{updating=false;if(manual)say("تعذر فحص التحديث. جرب مرة ثانية.");});}});
  }
  private void install(Updater.Release r){
   if(updating)return;updating=true;
