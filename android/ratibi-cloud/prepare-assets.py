@@ -20,7 +20,7 @@ index,n = re.subn(r'<script>\s*\(\(\) => \{\s*const ua = navigator.userAgent.*?<
 assert n == 1 and "mobile-app.html" not in index, "Review mobile redirect before bundling."
 index = re.sub(r'<link rel="manifest"[^>]*>', '', index)
 index = re.sub(r'<script defer src="install\.js[^"]*"></script>', '', index)
-card=f'<article class="panel installCard"><img src="icons/app-192.png" width="64" height="64" alt=""><div class="installCopy"><span class="eyebrow">راتبي للاندرويد</span><h2>تحديث التطبيق</h2><p>الاصدار {version} · تخزين سحابي فقط</p></div><a href="./__android-update" class="btn primary">فحص التحديث</a></article>'
+card=f'<article class="panel installCard"><img src="icons/app-192.png" width="64" height="64" alt=""><div class="installCopy"><span class="eyebrow">راتبي للاندرويد</span><h2>تحديث التطبيق</h2><p>الاصدار {version} · تخزين سحابي فقط</p></div><a id="installAppBtn" data-native-update="true" href="./__android-update" class="btn primary">فحص التحديث</a></article>'
 index,n=re.subn(r'<article class="panel installCard".*?</article>',card,index,count=1,flags=re.S)
 assert n == 1 and 'mobile-app.html' not in index
 sync=(target/"safe-cloud-sync.js").read_text()
