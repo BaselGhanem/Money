@@ -1,7 +1,7 @@
 {
   "package": "com.baselghanem.ratibi.cloud",
-  "versionName": "1.0.1",
-  "versionCode": 10001,
-  "sha256": "59cf157890243023b7a2a8d78000a5a67d459841ee08d6856b97d4482d800c6a",
-  "notes": "راتبي Cloud: البيانات المالية من السحابة فقط، بدون مقارنة النسخ المحلية."
+  "versionName": "1.0.2",
+  "versionCode": 10002,
+  "sha256": "e8bfb5fd8208e5ac7e9cecbe17d8f6031e3b230d05179343e91406328c145b3f",
+  "notes": "تصميم رئيسية Ratibi Signature وتعديل الحركات الجديد، مع فحص التحديث عند فتح التطبيق. البيانات من السحابة فقط."
 }

@@ -16,7 +16,7 @@
   <h1>تطبيق راتبي</h1>
   <div id="android">
     <p>النسخة السحابية. ثبتها مرة واحدة بجانب التطبيق القديم، ثم سجل الدخول بحسابك الحالي. التحديثات القادمة من داخل التطبيق.</p>
-    <a id="apk" href="./downloads/ratibi-cloud/1.0.1/Ratibi.apk" download="Ratibi.apk">تنزيل APK مباشرة</a>
+    <a id="apk" href="./downloads/ratibi-cloud/1.0.2/Ratibi.apk" download="Ratibi.apk">تنزيل APK مباشرة</a>
     <a class="secondary" href="ratibicloud://open">افتح التطبيق المثبت</a>
   </div>
   <p id="ios" hidden>ملف APK مخصص لاندرويد وما بيتثبت على ايفون. نسخة الويب متاحة على الكمبيوتر.</p>
@@ -32,7 +32,7 @@
     return;
   }
   if (!isAndroid) return;
-  let version = "1.0.1";
+  let version = "1.0.2";
   try {
     const r = await fetch("./downloads/ratibi-cloud/latest.json", {cache:"no-store"});
     if (r.ok) {
