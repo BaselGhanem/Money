@@ -1,0 +1,164 @@
+/* Ratibi Signature — home only; the existing ledger, actions and drilldowns are unchanged. */
+#dashboardPage #dailyHome{
+ --sig-canvas:#0a1219;--sig-card:#111f29;--sig-raised:#182b35;--sig-line:#294550;--sig-ink:#edf9f6;--sig-muted:#a8bdc4;--sig-mint:#7ee9cc;--sig-gold:#e5c788;--sig-rose:#ffa39e;
+ --day-canvas:var(--sig-canvas);--day-surface:var(--sig-card);--day-raised:var(--sig-raised);--day-ink:var(--sig-ink);--day-muted:var(--sig-muted);--day-divider:var(--sig-line);--day-accent-ink:var(--sig-mint);
+ display:grid;gap:15px;isolation:isolate;
+}
+body.light #dashboardPage #dailyHome{
+ --sig-canvas:#f3f5f3;--sig-card:#ffffff;--sig-raised:#eaf4f0;--sig-line:#d7e4e0;--sig-ink:#143039;--sig-muted:#4d6970;--sig-mint:#087a65;--sig-gold:#95733b;--sig-rose:#ac4844;
+ --day-canvas:var(--sig-canvas);--day-surface:var(--sig-card);--day-raised:var(--sig-raised);--day-ink:var(--sig-ink);--day-muted:var(--sig-muted);--day-divider:var(--sig-line);--day-accent-ink:var(--sig-mint);
+}
+body:not(.light) #app:has(#dashboardPage.active){background:radial-gradient(ellipse at 15% 0%,#152c36 0%,transparent 48%),#0a1219}
+body.light #app:has(#dashboardPage.active){background:radial-gradient(ellipse at 15% 0%,#dfebe6 0%,transparent 48%),#f3f5f3}
+#dashboardPage.active{max-width:1320px;margin-inline:auto}
+#dashboardPage #dailyHome .dailyHero{
+ position:relative;isolation:isolate;overflow:hidden;display:grid;
+ grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);grid-template-rows:auto minmax(110px,auto) auto;
+ gap:18px 32px;padding:clamp(22px,3.1vw,38px)!important;border-radius:28px!important;
+ border:1px solid #43847e!important;color:#effbf8!important;
+ background:radial-gradient(ellipse at 7% 110%,#27554b 0%,transparent 62%),radial-gradient(ellipse at 12% -15%,#3a5f6b 0%,transparent 65%),linear-gradient(125deg,#073a40 0%,#122d3b 53%,#101c2b 100%)!important;
+ box-shadow:0 18px 55px #03141640,inset 0 1px #e4fff31c!important;min-height:0!important;
+}
+#dashboardPage #dailyHome .dailyHero::after{
+ content:"";position:absolute;inset:-60% -30%;width:auto;height:auto;border:0;border-radius:50%;background:linear-gradient(116deg,transparent 38%,#c5fae213 49%,transparent 60%);pointer-events:none;z-index:-1;transform:translateX(55%) rotate(-3deg);
+}
+#dailyHome .home-orbits{position:absolute;inset:-10% auto -15% -9%;width:57%;pointer-events:none;opacity:.72;z-index:-1;display:grid;place-items:center}
+#dailyHome .home-orbits svg{width:100%;height:100%;overflow:visible}
+#dailyHome .home-orbit-ring{transform-origin:280px 210px;stroke-width:1.3;filter:drop-shadow(0 0 3px #75e8c62e)}
+#dailyHome .home-orbits::before{content:"";position:absolute;inset:9% 8%;background:radial-gradient(ellipse at center,#a6e8d115 0%,#85c8ae0c 30%,transparent 68%);border-radius:50%;pointer-events:none}
+#dailyHome .home-hero-cap{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;color:#c7ece5;min-width:0}
+#dailyHome .home-edition{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.02em;font-weight:800}
+#dailyHome .home-edition svg{width:24px;height:24px;color:#e6c785;filter:drop-shadow(0 2px 6px #f3D38b55)}
+#dailyHome .home-date{font-size:11px;color:#c7dfdf;background:#eafff00c;border:1px solid #eafff01e;border-radius:100px;padding:7px 11px;white-space:nowrap;line-height:1.25}
+#dashboardPage #dailyHome .dailyBalancePrimary{grid-column:1;grid-row:2;align-self:center;display:grid;gap:7px;z-index:1}
+#dailyHome .dailyBalancePrimary>span{font-size:14px;color:#c7e8e4;font-weight:750}
+#dailyHome #dailyBalance{color:#f8fff9!important;font-size:clamp(42px,6vw,76px)!important;font-weight:850;letter-spacing:-.04em;line-height:1.1;gap:.17em}
+#dailyHome #dailyBalanceNumber{color:inherit!important}
+#dailyHome #dailyBalance .dailyCurrency{color:#c0e4d8!important;font-size:.35em}
+#dailyHome .dailyBalancePrimary>small{color:#9abfbf;font-size:11px}
+#dashboardPage #dailyHome .dailyForecast{
+ grid-row:2;grid-column:2;align-self:stretch;align-content:center;display:grid;gap:7px;
+ border:1px solid #d7ffe62b!important;border-radius:20px;background:linear-gradient(145deg,#ffffff12,#ffffff06)!important;
+ padding:18px 20px!important;color:#edf9ee!important;box-shadow:inset 0 1px #d9ffe517;
+}
+#dailyHome .dailyForecast>span{font-size:12px;color:#bde2da;font-weight:650;line-height:1.5}
+#dailyHome .dailyForecast>bdi{font-size:clamp(24px,3vw,35px)!important;line-height:1.3;color:#e6cc94;letter-spacing:-.02em;font-weight:850;justify-self:start}
+#dailyHome .dailyForecast>bdi.negative{color:#ffb9ac!important}
+#dailyHome .dailyForecast>small{font-size:10px;color:#9cbbba;line-height:1.6}
+#dashboardPage #dailyHome .dailyHero>.btn.primary{
+ display:inline-flex!important;grid-row:3;grid-column:1/-1;justify-self:start;align-items:center;justify-content:center;gap:9px;
+ min-height:46px;padding:10px 20px;min-width:146px;border-radius:14px!important;background:linear-gradient(115deg,#b5f2d6,#77e8c6)!important;color:#113c35!important;border:1px solid #c9ffdf!important;
+ box-shadow:0 9px 22px #0b302f30,inset 0 1px #f5fff8!important;font-size:13px;font-weight:850;margin:0;
+}
+#dailyHome .dailyHero>.btn svg{width:19px;height:19px}
+#dashboardPage #dailyHome .dailyFollowUp{
+ margin:0;display:grid;grid-template-columns:42px minmax(0,1fr) auto 18px;gap:12px;align-items:center;padding:13px 16px;border-radius:19px;
+ border:1px solid var(--sig-line);background:linear-gradient(120deg,color-mix(in srgb,var(--sig-raised) 86%,var(--sig-card)),var(--sig-card));color:var(--sig-ink);
+ min-height:69px;box-shadow:0 7px 23px #0c161b0b;
+}
+#dailyHome .home-follow-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sig-gold) 34%,var(--sig-line));color:var(--sig-gold);background:color-mix(in srgb,var(--sig-gold) 9%,var(--sig-card))}
+#dailyHome .home-follow-icon svg{width:22px;height:22px}
+#dailyHome .home-follow-arrow{width:18px;height:18px;color:var(--sig-muted)}
+#dailyHome .dailyFollowUp strong{font-size:14px;font-weight:850}
+#dailyHome .dailyFollowUp small{color:var(--sig-muted);line-height:1.55;font-size:11px}
+#dailyHome .dailyFollowUpCount{display:grid;place-items:center;background:color-mix(in srgb,var(--sig-gold) 10%,var(--sig-card));color:var(--sig-gold);font-size:22px;font-weight:850;min-width:41px;height:39px;border-radius:11px;padding:4px 8px;border:1px solid color-mix(in srgb,var(--sig-gold) 30%,var(--sig-line))}
+#dailyHome .dailyWorkspace{display:grid;gap:19px}
+#dailyHome .dailyWorkspace .sectionHead{margin:9px 0 11px;gap:7px}
+#dailyHome .dailyWorkspace .sectionHead h2{font-size:17px;color:var(--sig-ink);font-weight:850;letter-spacing:-.015em}
+#dailyHome .dailyWorkspace .sectionHead>.btn{color:var(--sig-mint);font-size:11px;min-height:42px;display:inline-flex;gap:6px;align-items:center;padding:5px 9px;border:1px solid var(--sig-line);border-radius:11px;background:var(--sig-card);white-space:nowrap}
+#dailyHome .dailyWorkspace .sectionHead>.btn span{font-size:15px}
+#dailyHome #heroAccounts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:none!important;border-radius:0;align-items:stretch}
+#dailyHome #heroAccounts .heroAccount{
+ display:grid;grid-template-columns:29px minmax(0,1fr) 13px;grid-template-rows:auto auto 1fr;gap:9px 8px;min-height:118px;align-content:start;align-items:center;
+ padding:14px!important;border-radius:18px!important;border:1px solid var(--sig-line)!important;
+ background:linear-gradient(148deg,color-mix(in srgb,var(--sig-raised) 64%,var(--sig-card)),var(--sig-card) 65%)!important;
+ color:var(--sig-ink)!important;overflow:hidden;isolation:isolate;box-shadow:0 9px 24px #06151c10;
+}
+#dailyHome #heroAccounts .heroAccount::after{content:"";display:block;position:absolute;inset:0;pointer-events:none;opacity:.55;background:radial-gradient(130px circle at var(--spot-x,50%) var(--spot-y,0%),color-mix(in srgb,var(--sig-mint) 12%,transparent),transparent 90%);z-index:-1}
+#dailyHome .home-account-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:10px;color:var(--sig-mint);background:color-mix(in srgb,var(--sig-mint) 10%,var(--sig-card));border:1px solid color-mix(in srgb,var(--sig-mint) 23%,var(--sig-line))}
+#dailyHome .home-account-icon svg{width:18px;height:18px}
+#dailyHome .home-account-arrow{color:var(--sig-muted);font-size:14px;justify-self:end}
+#dailyHome #heroAccounts .heroAccountName{font-size:12px;font-weight:800;color:var(--sig-ink);white-space:normal;overflow-wrap:anywhere}
+#dailyHome #heroAccounts .heroAccount>strong{grid-column:1/-1;font-size:clamp(19px,2.2vw,25px)!important;text-align:start;justify-self:start;white-space:normal;overflow-wrap:anywhere;line-height:1.4;color:var(--sig-ink);font-variant-numeric:tabular-nums;letter-spacing:-.025em;font-weight:850}
+#dailyHome #heroAccounts .heroAccount>strong.negative,#dailyHome #heroAccounts .heroForecastNegative{color:var(--sig-rose)!important}
+#dailyHome #heroAccounts .heroAccountState{grid-column:1/-1;font-size:10px}
+#dailyHome #heroAccounts .heroAccountForecast{grid-column:1/-1;border-top:1px solid var(--sig-line);padding-top:8px;display:grid;gap:4px;align-self:end}
+#dailyHome #heroAccounts .heroForecastLine{display:flex;gap:5px;justify-content:space-between;align-items:baseline;font-size:10px;color:var(--sig-muted);line-height:1.5}
+#dailyHome #heroAccounts .heroForecastLine bdi{font-size:10px;color:var(--sig-ink);white-space:normal;overflow-wrap:anywhere;text-align:end}
+#dailyHome #heroAccounts .heroForecastDelta{color:var(--sig-muted);opacity:1}
+#dailyHome #heroAccounts>.fieldHelp{grid-column:1/-1;border:1px dashed var(--sig-line);border-radius:14px;background:var(--sig-card)}
+#dailyHome .dailyShortcuts{gap:8px;display:flex;flex-wrap:wrap}
+#dailyHome .dailyShortcuts>.btn{background:var(--sig-card)!important;border:1px solid var(--sig-line)!important;color:var(--sig-ink)!important;border-radius:100px!important;min-height:43px;padding:8px 14px!important;font-size:12px;box-shadow:none}
+#dailyHome .dailyShortcuts>.btn::before{content:"+";color:var(--sig-mint);font-size:18px;margin-inline-end:7px;font-weight:800}
+#dailyHome #dailyToday{background:var(--sig-card)!important;border:1px solid var(--sig-line);border-radius:20px!important;overflow:visible;box-shadow:0 10px 25px #081c2410}
+#dailyHome #dailyToday>.dailyMovement{min-height:68px;padding:11px 14px!important;background:transparent!important;gap:10px}
+#dailyHome #dailyToday>.dailyMovement:hover{background:var(--sig-raised)!important}
+#dailyHome #dailyToday>.dailyMovement+.dailyMovement{border-top:1px solid var(--sig-line)!important}
+#dailyHome #dailyToday>.dailyMovement .txMain>strong{font-size:13px;font-weight:800;color:var(--sig-ink)}
+#dailyHome #dailyToday>.dailyMovement .dailyMovementContext{font-size:10px}
+#dailyHome #dailyToday>.dailyMovement .amount{font-variant-numeric:tabular-nums;font-size:13px;font-weight:850}
+#dailyHome #dailyToday>.dailyMovement .completionToggle>span{border:1px solid color-mix(in srgb,var(--sig-mint) 40%,var(--sig-line));border-radius:9px;color:var(--sig-mint);background:color-mix(in srgb,var(--sig-mint) 10%,var(--sig-card))}
+#dailyHome #dailyToday>.dailyMovement .movementMore>summary{color:var(--sig-muted)}
+#dashboardPage #dailyInsights{margin-top:18px;border-radius:22px;background:var(--surface);border-color:var(--hairline)}
+#dashboardPage #dailyHome :is(button,a):focus-visible{outline:2px solid var(--sig-mint);outline-offset:2px}
+@media(min-width:1080px){
+ #dailyHome .dailyWorkspace{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:24px;align-items:start}
+ #dailyHome .dailyTools{grid-column:1;grid-row:1}
+ #dailyHome .dailyMovementsSection{grid-column:2;grid-row:1}
+}
+@media(min-width:1420px){#dailyHome #heroAccounts{grid-template-columns:repeat(3,minmax(0,1fr))}#dailyHome #heroAccounts .heroAccount>strong{font-size:21px!important}}
+@media(max-width:760px){
+ #dashboardPage #dailyHome{gap:12px}
+ #dashboardPage #dailyHome .dailyHero{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;gap:16px;padding:19px!important;border-radius:24px!important}
+ #dailyHome .home-orbits{inset:-3% auto 22% -18%;width:88%;opacity:.51}
+ #dailyHome .home-hero-cap{gap:10px}
+ #dailyHome .home-edition{font-size:11px;gap:5px}
+ #dailyHome .home-edition svg{width:21px;height:21px}
+ #dailyHome .home-date{font-size:10px;padding:6px 8px}
+ #dashboardPage #dailyHome .dailyBalancePrimary{grid-column:1;grid-row:2;gap:5px}
+ #dailyHome #dailyBalance{font-size:clamp(40px,12vw,54px)!important}
+ #dashboardPage #dailyHome .dailyForecast{grid-column:1;grid-row:3;padding:11px 13px!important;gap:4px 8px;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-radius:15px}
+ #dailyHome .dailyForecast>bdi{font-size:23px!important;justify-self:end}
+ #dailyHome .dailyForecast>small{grid-column:1/-1}
+ #dashboardPage #dailyHome .dailyHero>.btn.primary{grid-column:1;grid-row:4;justify-self:stretch;min-height:46px;width:100%;border-radius:13px!important}
+ #dashboardPage #dailyHome .dailyFollowUp{grid-template-columns:36px minmax(0,1fr) auto 14px;gap:8px;padding:11px 12px;min-height:62px}
+ #dailyHome .home-follow-icon{width:36px;height:36px;border-radius:11px}
+ #dailyHome .home-follow-icon svg{width:19px;height:19px}
+ #dailyHome .dailyFollowUpCount{font-size:19px;min-width:35px;height:35px}
+ #dailyHome #heroAccounts{gap:8px}
+ #dailyHome #heroAccounts .heroAccount{min-height:102px;padding:10px!important;grid-template-columns:25px minmax(0,1fr) 11px;gap:7px 6px;border-radius:15px!important}
+ #dailyHome #heroAccounts .heroAccount>strong{font-size:19px!important}
+ #dailyHome .home-account-icon{width:25px;height:25px}
+ #dailyHome .home-account-icon svg{width:15px;height:15px}
+ #dailyHome #heroAccounts .heroAccountName{font-size:11px}
+ #dailyHome #heroAccounts .heroForecastLine{font-size:9px;line-height:1.6}
+ #dailyHome #heroAccounts .heroForecastLine bdi{font-size:10px}
+ #dailyHome .dailyWorkspace{gap:15px}
+ #dailyHome #dailyToday>.dailyMovement{padding:9px 11px!important;gap:7px}
+}
+@media(max-width:345px){#dashboardPage #dailyHome .dailyHero{padding:15px!important;gap:12px}#dailyHome #heroAccounts{grid-template-columns:1fr}#dailyHome #heroAccounts .heroAccount{min-height:0;grid-template-columns:25px minmax(0,1fr) auto 11px}#dailyHome #heroAccounts .heroAccount>strong{grid-column:3;grid-row:1;font-size:17px!important}#dailyHome #heroAccounts .home-account-arrow{grid-column:4;grid-row:1}#dailyHome .dailyForecast>bdi{font-size:19px!important}}
+/* Motion is integral to Signature, but never blocks input or fabricates a numerical transition. */
+@media(prefers-reduced-motion:no-preference){
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active .dailyHero{animation:signatureEnter .65s cubic-bezier(.16,1,.3,1) both}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active .dailyBalancePrimary{animation:signatureBalance .85s .08s cubic-bezier(.16,1,.3,1) both}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active .dailyForecast{animation:signatureEnter .72s .12s cubic-bezier(.16,1,.3,1) both}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active .dailyHero::after{animation:signatureSweep 6.5s 0s cubic-bezier(.25,.6,.4,1) 1 both}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active .home-orbit-ring{animation:signatureOrbit 8s cubic-bezier(.22,.75,.25,1) 1 both}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active .dailyFollowUp{animation:signatureEnter .58s .13s cubic-bezier(.16,1,.3,1) both}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active #heroAccounts .heroAccount{animation:signatureEnter .62s calc(min(var(--card-order,0),7) * 55ms) cubic-bezier(.16,1,.3,1) backwards;transition:transform .33s cubic-bezier(.16,1,.3,1),box-shadow .33s,border-color .33s}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active #dailyToday>.dailyMovement:nth-child(-n+6){animation:signatureEnter .5s cubic-bezier(.16,1,.3,1) backwards}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active #dailyToday>.dailyMovement:nth-child(2){animation-delay:45ms}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active #dailyToday>.dailyMovement:nth-child(3){animation-delay:90ms}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active #dailyToday>.dailyMovement:nth-child(4){animation-delay:135ms}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active #dailyToday>.dailyMovement:nth-child(5){animation-delay:180ms}
+ body:not(.no-motion):has(#loader.done) #dashboardPage.active #dailyToday>.dailyMovement:nth-child(6){animation-delay:225ms}
+ body:not(.no-motion) #dashboardPage #dailyHome :is(.heroAccount,.dailyFollowUp,.dailyShortcuts>.btn,.dailyHero>.btn):active{transform:scale(.974)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body:not(.no-motion) #dailyHome #heroAccounts .heroAccount:hover{transform:perspective(500px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(-3px);border-color:var(--sig-mint)!important;box-shadow:0 12px 26px #09182033}
+}
+@keyframes signatureEnter{from{opacity:0;transform:translateY(11px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes signatureBalance{from{opacity:0;transform:translateY(15px);filter:blur(1px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes signatureOrbit{from{transform:rotate(-26deg) scale(.92);opacity:.55}to{transform:rotate(9deg) scale(1);opacity:1}}
+@keyframes signatureSweep{0%{transform:translateX(53%) rotate(-5deg);opacity:0}15%{opacity:.65}67%{opacity:.37}100%{transform:translateX(-48%) rotate(-5deg);opacity:0}}
+#dailyHome #heroAccounts .heroForecastDelta{position:static;width:auto;height:auto;clip-path:none;overflow:visible;white-space:normal;margin:0;padding:0}
