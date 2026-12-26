@@ -1,7 +1,7 @@
 {
   "package": "com.baselghanem.ratibi.cloud",
-  "versionName": "1.0.2",
-  "versionCode": 10002,
-  "sha256": "e8bfb5fd8208e5ac7e9cecbe17d8f6031e3b230d05179343e91406328c145b3f",
-  "notes": "تصميم رئيسية Ratibi Signature وتعديل الحركات الجديد، مع فحص التحديث عند فتح التطبيق. البيانات من السحابة فقط."
+  "versionName": "1.0.3",
+  "versionCode": 10003,
+  "sha256": "ca9fd11a644357a6ca0251df9a8735cb677d2ef9721f41b2b3c7d231d08abc56",
+  "notes": "الرئيسية وتعديل الحركات الجديدان، اصلاح ازرار الاعدادات، وزر فحص التحديث الواضح والفحص التلقائي. البيانات من السحابة فقط."
 }
